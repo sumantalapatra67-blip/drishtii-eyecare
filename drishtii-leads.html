@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drishtii Eyecare — Book Free Eye Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0A1628;--cyan:#00D4FF;--gold:#FFD700;
+  --white:#fff;--bg:#f0f4f8;--text:#1a2332;--text2:#5a6a7e;
+  --success:#22C55E;--danger:#EF4444;--border:#e2e8f0;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,var(--navy) 0%,#112240 50%,#0d3060 100%);
+  padding:60px 20px 80px;text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle at 60% 40%,rgba(0,212,255,.08) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-block;background:rgba(0,212,255,.15);
+  border:1px solid rgba(0,212,255,.3);color:var(--cyan);
+  padding:6px 18px;border-radius:20px;font-size:13px;font-weight:600;
+  margin-bottom:20px;letter-spacing:.5px;
+}
+.hero h1{
+  font-family:'Sora',sans-serif;font-size:clamp(28px,5vw,52px);
+  font-weight:800;color:var(--white);line-height:1.15;margin-bottom:16px;
+}
+.hero h1 span{color:var(--cyan);}
+.hero p{font-size:clamp(15px,2vw,18px);color:rgba(255,255,255,.7);max-width:600px;margin:0 auto 32px;}
+.hero-stats{
+  display:flex;justify-content:center;gap:32px;flex-wrap:wrap;
+  margin-bottom:40px;
+}
+.hero-stat{text-align:center;}
+.hero-stat-num{font-family:'Sora',sans-serif;font-size:28px;font-weight:800;color:var(--cyan);}
+.hero-stat-lbl{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px;}
+
+/* ── MAIN FORM CARD ── */
+.main-wrap{max-width:1100px;margin:0 auto;padding:0 20px;}
+.form-card{
+  background:var(--white);border-radius:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.12);
+  padding:40px;margin-top:-40px;position:relative;z-index:10;
+  margin-bottom:60px;
+}
+.form-card h2{
+  font-family:'Sora',sans-serif;font-size:24px;font-weight:800;
+  color:var(--navy);margin-bottom:6px;
+}
+.form-card p{color:var(--text2);font-size:14px;margin-bottom:28px;}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.form-control{
+  padding:12px 16px;border:2px solid var(--border);border-radius:12px;
+  font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);
+  transition:all .2s;outline:none;background:var(--bg);
+}
+.form-control:focus{border-color:var(--cyan);background:var(--white);box-shadow:0 0 0 4px rgba(0,212,255,.08);}
+.form-control.error{border-color:var(--danger);}
+select.form-control{cursor:pointer;}
+
+.submit-btn{
+  width:100%;padding:16px;background:var(--navy);color:var(--white);
+  border:none;border-radius:14px;font-size:16px;font-weight:700;
+  font-family:'Sora',sans-serif;cursor:pointer;
+  transition:all .3s;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.submit-btn:hover{background:#1a3a6e;transform:translateY(-2px);box-shadow:0 8px 24px rgba(10,22,40,.3);}
+.submit-btn:disabled{background:#94a3b8;cursor:not-allowed;transform:none;}
+
+/* ── SUCCESS STATE ── */
+.success-card{
+  display:none;text-align:center;padding:40px 20px;
+}
+.success-icon{
+  width:80px;height:80px;background:rgba(34,197,94,.1);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;font-size:36px;
+}
+.success-card h3{font-family:'Sora',sans-serif;font-size:24px;font-weight:800;color:var(--navy);margin-bottom:8px;}
+.success-card p{color:var(--text2);font-size:15px;max-width:400px;margin:0 auto 24px;}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:#25D366;color:var(--white);
+  padding:14px 28px;border-radius:14px;
+  font-size:15px;font-weight:700;text-decoration:none;
+  transition:all .2s;
+}
+.wa-btn:hover{background:#1eaa52;transform:translateY(-2px);}
+
+/* ── FEATURES ── */
+.features{padding:60px 0;}
+.features h2{
+  font-family:'Sora',sans-serif;font-size:clamp(24px,4vw,36px);
+  font-weight:800;color:var(--navy);text-align:center;margin-bottom:8px;
+}
+.features-sub{text-align:center;color:var(--text2);margin-bottom:40px;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}
+.feature-card{
+  background:var(--white);border-radius:16px;padding:24px;
+  border:2px solid var(--border);transition:all .2s;
+}
+.feature-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,212,255,.1);}
+.feature-icon{font-size:32px;margin-bottom:12px;}
+.feature-title{font-family:'Sora',sans-serif;font-weight:700;font-size:16px;color:var(--navy);margin-bottom:6px;}
+.feature-desc{font-size:13.5px;color:var(--text2);line-height:1.6;}
+
+/* ── TESTIMONIALS ── */
+.testimonials{background:var(--navy);padding:60px 0;}
+.testimonials h2{
+  font-family:'Sora',sans-serif;font-size:clamp(22px,3vw,32px);
+  font-weight:800;color:var(--white);text-align:center;margin-bottom:40px;
+}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}
+.testi-card{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;padding:24px;
+}
+.testi-text{color:rgba(255,255,255,.8);font-size:14px;line-height:1.7;margin-bottom:16px;}
+.testi-author{display:flex;align-items:center;gap:12px;}
+.testi-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--cyan);color:var(--navy);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;
+}
+.testi-name{color:var(--white);font-weight:700;font-size:14px;}
+.testi-loc{color:rgba(255,255,255,.4);font-size:12px;}
+.stars{color:var(--gold);font-size:14px;margin-bottom:8px;}
+
+/* ── CTA BOTTOM ── */
+.cta-bottom{
+  background:linear-gradient(135deg,#00c4ee,#0070cc);
+  padding:60px 20px;text-align:center;
+}
+.cta-bottom h2{font-family:'Sora',sans-serif;font-size:clamp(22px,4vw,36px);font-weight:800;color:var(--white);margin-bottom:12px;}
+.cta-bottom p{color:rgba(255,255,255,.85);font-size:16px;margin-bottom:28px;}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);padding:30px 20px;text-align:center;}
+footer p{color:rgba(255,255,255,.4);font-size:13px;}
+footer a{color:var(--cyan);text-decoration:none;}
+
+/* ── CHAT WIDGET ── */
+#chat-widget{
+  position:fixed;bottom:24px;right:24px;z-index:1000;
+}
+#chat-bubble{
+  width:60px;height:60px;background:var(--navy);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3);
+  transition:transform .2s;font-size:28px;
+}
+#chat-bubble:hover{transform:scale(1.1);}
+#chat-box{
+  display:none;width:320px;background:var(--white);
+  border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.2);
+  overflow:hidden;margin-bottom:16px;
+}
+#chat-header{
+  background:var(--navy);padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+#chat-header h4{color:var(--white);font-size:15px;font-weight:700;}
+#chat-header p{color:rgba(255,255,255,.6);font-size:12px;}
+#chat-close{background:none;border:none;color:rgba(255,255,255,.6);cursor:pointer;font-size:18px;}
+#chat-messages{
+  height:260px;overflow-y:auto;padding:16px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.chat-msg{
+  max-width:80%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;
+}
+.chat-msg.bot{background:#f0f4f8;color:var(--text);border-bottom-left-radius:4px;}
+.chat-msg.user{background:var(--navy);color:var(--white);align-self:flex-end;border-bottom-right-radius:4px;}
+#chat-input-area{
+  padding:12px 16px;border-top:1px solid var(--border);
+  display:flex;gap:8px;
+}
+#chat-input{
+  flex:1;padding:10px 14px;border:1.5px solid var(--border);
+  border-radius:10px;font-size:13.5px;outline:none;font-family:'DM Sans',sans-serif;
+}
+#chat-input:focus{border-color:var(--cyan);}
+#chat-send{
+  padding:10px 16px;background:var(--navy);color:var(--white);
+  border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;
+}
+
+/* ── LOADER ── */
+.loader{display:none;width:20px;height:20px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--white);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;top:24px;right:24px;z-index:9999;
+  padding:14px 22px;border-radius:12px;font-size:14px;font-weight:600;
+  color:var(--white);display:none;box-shadow:0 8px 24px rgba(0,0,0,.2);
+}
+#toast.success{background:var(--success);}
+#toast.error{background:var(--danger);}
+
+@media(max-width:600px){
+  .form-card{padding:24px 16px;margin-top:-20px;}
+  #chat-box{width:calc(100vw - 48px);}
+  .hero-stats{gap:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">👁️ Bethuadahari, Nadia — Trusted Optical Store</div>
+  <h1>See The World<br><span>More Clearly</span></h1>
+  <p>Book your FREE eye test at Drishtii Eyecare, Bethuadahari. Expert optometrists, latest equipment, and a wide range of frames and lenses.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">500+</div><div class="hero-stat-lbl">সন্তুষ্ট রোগী</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">বিনামূল্যে</div><div class="hero-stat-lbl">চোখ পরীক্ষা</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">১০+</div><div class="hero-stat-lbl">বছরের অভিজ্ঞতা</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">4.9★</div><div class="hero-stat-lbl">Google Rating</div></div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:20px">
+    <a href="tel:+919064000639" style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:9px 18px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:600">📞 90640 00639</a>
+    <a href="https://wa.me/919064000639" target="_blank" style="display:inline-flex;align-items:center;gap:7px;background:#25D366;color:white;padding:9px 18px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:600">💬 WhatsApp</a>
+    <a href="https://www.instagram.com/drishtii_eyecare" target="_blank" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:white;padding:9px 18px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:600">📸 Instagram</a>
+    <a href="https://www.facebook.com/drishtiieyecare" target="_blank" style="display:inline-flex;align-items:center;gap:7px;background:#1877F2;color:white;padding:9px 18px;border-radius:30px;text-decoration:none;font-size:13px;font-weight:600">👍 Facebook</a>
+  </div>
+</div>
+
+<!-- MAIN WRAP -->
+<div class="main-wrap">
+
+  <!-- LEAD FORM CARD -->
+  <div class="form-card">
+    <h2>বিনামূল্যে চোখ পরীক্ষা বুক করুন 👁️</h2>
+    <p>নিচে আপনার তথ্য দিন, আমরা ৩০ মিনিটের মধ্যে কল করে অ্যাপয়েন্টমেন্ট নিশ্চিত করব।</p>
+
+    <!-- FORM -->
+    <div id="lead-form">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="lead-name" class="form-control" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Mobile Number *</label>
+          <input type="tel" id="lead-phone" class="form-control" placeholder="10-digit mobile number" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="lead-age" class="form-control" placeholder="Your age" min="1" max="100">
+        </div>
+        <div class="form-group">
+          <label>Eye Problem</label>
+          <select id="lead-interest" class="form-control">
+            <option value="Routine Eye Test">Routine Eye Test</option>
+            <option value="Blur Vision">Blur Vision</option>
+            <option value="Headache">Headache / Eye Strain</option>
+            <option value="New Glasses">New Glasses</option>
+            <option value="Frame Change">Frame Change</option>
+            <option value="Contact Lens">Contact Lens</option>
+            <option value="Child Eye Test">Child Eye Test</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preferred Time</label>
+          <select id="lead-time" class="form-control">
+            <option value="Morning (10AM-1PM)">Morning (10AM - 1PM)</option>
+            <option value="Afternoon (1PM-5PM)">Afternoon (1PM - 5PM)</option>
+            <option value="Evening (5PM-8PM)">Evening (5PM - 8PM)</option>
+            <option value="Any Time">Any Time</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>How Did You Find Us?</label>
+          <select id="lead-source" class="form-control">
+            <option value="Google">Google Search</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Friend Referral">Friend Referral</option>
+            <option value="Eye Camp">Eye Camp</option>
+            <option value="Walk-in">Walk-in / Nearby</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="submitLead()">
+        <span id="btn-text">🎯 এখনই বিনামূল্যে চোখ পরীক্ষা বুক করুন</span>
+        <div class="loader" id="btn-loader"></div>
+      </button>
+
+      <p style="text-align:center;font-size:12px;color:var(--text2);margin-top:14px">
+        🔒 আপনার তথ্য সম্পূর্ণ সুরক্ষিত। শুধুমাত্র অ্যাপয়েন্টমেন্ট নিশ্চিত করতে কল করা হবে।
+      </p>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div class="success-card" id="success-card">
+      <div class="success-icon">✅</div>
+      <h3>বুকিং নিশ্চিত হয়েছে!</h3>
+      <p>ধন্যবাদ! আমরা ৩০ মিনিটের মধ্যে আপনাকে কল করে বিনামূল্যে চোখ পরীক্ষার অ্যাপয়েন্টমেন্ট নিশ্চিত করব।</p>
+      <a id="wa-confirm-link" href="#" class="wa-btn" target="_blank">
+        💬 WhatsApp-এ নিশ্চিত করুন
+      </a>
+      <p style="font-size:12px;color:var(--text2);margin-top:16px">
+        অথবা সরাসরি কল করুন: <strong>+91 90640 00639</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features">
+    <h2>কেন Drishtii Eyecare বেছে নেবেন?</h2>
+    <p class="features-sub">আমরা সর্বোচ্চ মানের চিকিৎসা ও সর্বাধুনিক প্রযুক্তি দিয়ে সেবা দিই</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔬</div>
+        <div class="feature-title">Advanced Eye Testing</div>
+        <div class="feature-desc">Complete eye examination with modern computerized refraction equipment for accurate prescription.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🕶️</div>
+        <div class="feature-title">1000+ Frame Styles</div>
+        <div class="feature-desc">Wide range of branded and designer frames for every face shape, age group and budget.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💎</div>
+        <div class="feature-title">Premium Lens Brands</div>
+        <div class="feature-desc">Zeiss, Essilor, Hoya, Crizal — all premium lens brands available at competitive prices.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏠</div>
+        <div class="feature-title">Home Delivery</div>
+        <div class="feature-desc">Get your glasses delivered at your doorstep. We also offer free home visits for senior citizens.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">1 Year Warranty</div>
+        <div class="feature-desc">All frames come with 1 year manufacturing warranty. Lenses covered for 6 months.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <div class="feature-title">Best Price Guarantee</div>
+        <div class="feature-desc">Frames starting from ₹499. We match any competitor price. EMI available on purchases above ₹2000.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-wrap -->
+
+<!-- TESTIMONIALS -->
+<div class="testimonials">
+  <div class="main-wrap">
+    <h2>আমাদের রোগীরা কী বলছেন 💬</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"খুব ভালো সার্ভিস! চোখের পরীক্ষা খুব যত্ন সহকারে করা হয়েছে। ডাক্তারবাবু সব কিছু বুঝিয়ে বললেন। মাত্র ২ দিনে চশমা পেয়ে গেলাম। Drishtii Eyecare কে সবাইকে সুপারিশ করছি!"</div>
+        <div class="testi-author">
+          <div class="testi-avatar">স</div>
+          <div><div class="testi-name">সুবীর মণ্ডল</div><div class="testi-loc">বেথুয়াডহরি, নদিয়া</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"এই এলাকার সেরা চশমার দোকান। দাম খুব সাশ্রয়ী এবং কর্মীরা অত্যন্ত সহায়ক। আমার পুরো পরিবার এখানেই চশমা করায়। কম্পিউটারে চোখ পরীক্ষা করে একদম নির্ভুল পাওয়ার দিয়েছে।"</div>
+        <div class="testi-author">
+          <div class="testi-avatar">প</div>
+          <div><div class="testi-name">পিয়া চক্রবর্তী</div><div class="testi-loc">বেথুয়াডহরি</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"আমার বাচ্চার চোখের পরীক্ষা এখানে করিয়েছিলাম। ডাক্তারবাবু অনেক ধৈর্য ধরে বাচ্চাকে পরীক্ষা করলেন। চশমাটাও নিখুঁত হয়েছে। অনেক ধন্যবাদ Drishtii Eyecare!"</div>
+        <div class="testi-author">
+          <div class="testi-avatar">র</div>
+          <div><div class="testi-name">রিমা বিশ্বাস</div><div class="testi-loc">করিমপুর, নদিয়া</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"দীর্ঘদিন ধরে মাথাব্যথার সমস্যা ছিল। এখানে চোখ পরীক্ষা করাতেই জানতে পারলাম পাওয়ার বেড়ে গেছে। নতুন চশমা পরার পর থেকে মাথাব্যথা একেবারে কমে গেছে। অসাধারণ সার্ভিস!"</div>
+        <div class="testi-author">
+          <div class="testi-avatar">অ</div>
+          <div><div class="testi-name">অমিত সরকার</div><div class="testi-loc">বেথুয়াডহরি</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"Progressive lens লাগিয়েছি। প্রথমে একটু চিন্তা ছিল, কিন্তু এখানকার অপটোমেট্রিস্ট খুব ভালোভাবে বুঝিয়ে দিলেন। এখন পড়তেও সুবিধা, দূরেও দেখতে পাচ্ছি। দাম-ও যুক্তিসঙ্গত।"</div>
+        <div class="testi-author">
+          <div class="testi-avatar">ম</div>
+          <div><div class="testi-name">মানস ঘোষ</div><div class="testi-loc">নদিয়া</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-text">"Zeiss lens কিনেছি এখান থেকে। দাম অন্য জায়গার থেকে কম এবং genuine product। ওরা home delivery ও করে দিল। সত্যিই খুব ভালো অভিজ্ঞতা হলো। সবাইকে বলব এখানে আসতে।"</div>
+        <div class="testi-author">
+          <div class="testi-avatar">ক</div>
+          <div><div class="testi-name">কল্যাণী দাস</div><div class="testi-loc">বেথুয়াডহরি, নদিয়া</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA BOTTOM -->
+<div class="cta-bottom">
+  <div class="main-wrap">
+    <h2>আজই আপনার বিনামূল্যে চোখ পরীক্ষা বুক করুন!</h2>
+    <p>দৃষ্টিশক্তির সমস্যা আপনার দৈনন্দিন জীবন ব্যাহত করতে দেবেন না। Drishtii Eyecare-এ আসুন এবং বিশেষজ্ঞ সেবা নিন।</p>
+    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="submit-btn" style="max-width:260px" onclick="document.getElementById('lead-name').scrollIntoView({behavior:'smooth'})">
+        📅 এখনই অ্যাপয়েন্টমেন্ট নিন
+      </button>
+      <a href="https://wa.me/919064000639?text=নমস্কার! আমি বিনামূল্যে চোখ পরীক্ষার অ্যাপয়েন্টমেন্ট নিতে চাই।" target="_blank"
+        style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:white;padding:14px 24px;border-radius:14px;text-decoration:none;font-size:15px;font-weight:700;max-width:260px;justify-content:center">
+        💬 WhatsApp করুন
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="main-wrap">
+    <p style="margin-bottom:12px">
+      <strong style="color:rgba(255,255,255,.9);font-size:16px">Drishtii Eyecare</strong>
+    </p>
+    <p style="margin-bottom:8px;color:rgba(255,255,255,.6);font-size:13px">
+      📍 Bethuadahari, Nadia, West Bengal
+    </p>
+    <p style="margin-bottom:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:16px">
+      <a href="tel:+919064000639" style="color:var(--cyan);text-decoration:none;font-size:13px">📞 +91 90640 00639</a>
+      <a href="https://wa.me/919064000639" target="_blank" style="color:#25D366;text-decoration:none;font-size:13px">💬 WhatsApp</a>
+      <a href="https://www.instagram.com/drishtii_eyecare" target="_blank" style="color:#E1306C;text-decoration:none;font-size:13px">📸 Instagram</a>
+      <a href="https://www.facebook.com/drishtiieyecare" target="_blank" style="color:#1877F2;text-decoration:none;font-size:13px">👍 Facebook</a>
+    </p>
+    <p style="color:rgba(255,255,255,.35);font-size:12px;margin-bottom:4px">⏰ সোম-শনি: সকাল ১০টা - রাত ৮টা</p>
+    <p style="color:rgba(255,255,255,.25);font-size:11px;margin-top:12px">© 2026 Drishtii Eyecare, Bethuadahari. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<div id="chat-widget">
+  <div id="chat-box">
+    <div id="chat-header">
+      <div>
+        <h4>👁️ Drishtii Eyecare</h4>
+        <p>Bethuadahari, Nadia | সাধারণত কয়েক মিনিটে উত্তর দেয়</p>
+      </div>
+      <button id="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div id="chat-messages">
+      <div class="chat-msg bot">নমস্কার! 👋 Drishtii Eyecare-এ আপনাকে স্বাগতম! কীভাবে সাহায্য করতে পারি?</div>
+      <div class="chat-msg bot">1️⃣ চোখ পরীক্ষা বুক করুন<br>2️⃣ দাম জানুন<br>3️⃣ দোকানের ঠিকানা<br>4️⃣ কর্মীর সাথে কথা বলুন</div>
+    </div>
+    <div id="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()">
+      <button id="chat-send" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+  <div id="chat-bubble" onclick="toggleChat()">💬</div>
+</div>
+
+<script>
+// ════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════
+const BACKEND  = 'https://script.google.com/macros/s/AKfycbzsvbXqTZTCkSNqwIaUkCphgbSwCcYge3LDjTxDnjYZe4d3RoHkyLiFqoOHJtPwNHbeVg/exec';
+const WA_NUM   = '919064000639';
+const STORE    = 'Drishtii Eyecare';
+
+// ════════════════════════════════════
+// LEAD FORM SUBMIT
+// ════════════════════════════════════
+async function submitLead() {
+  const name     = document.getElementById('lead-name').value.trim();
+  const phone    = document.getElementById('lead-phone').value.trim();
+  const age      = document.getElementById('lead-age').value;
+  const interest = document.getElementById('lead-interest').value;
+  const time     = document.getElementById('lead-time').value;
+  const source   = document.getElementById('lead-source').value;
+
+  // Validate
+  if (!name) {
+    showToast('Please enter your name', 'error');
+    document.getElementById('lead-name').classList.add('error');
+    return;
+  }
+  if (!phone || phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) {
+    showToast('Please enter a valid 10-digit mobile number', 'error');
+    document.getElementById('lead-phone').classList.add('error');
+    return;
+  }
+
+  // Show loading
+  const btn    = document.getElementById('submit-btn');
+  const loader = document.getElementById('btn-loader');
+  const text   = document.getElementById('btn-text');
+  btn.disabled = true;
+  loader.style.display = 'block';
+  text.textContent     = 'Booking...';
+
+  try {
+    // Save to Google Sheets
+    await fetch(BACKEND, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        action:   'saveLead',
+        name,
+        phone,
+        email:    '',
+        interest: interest + ' | Time: ' + time,
+        source,
+        notes:    'Age: ' + age + ' | Preferred: ' + time,
+        storeId:  'DRISHTI-001'
+      })
+    });
+  } catch(e) {
+    // Save offline
+    const q = JSON.parse(localStorage.getItem('offline_leads') || '[]');
+    q.push({name, phone, interest, source, time, ts: Date.now()});
+    localStorage.setItem('offline_leads', JSON.stringify(q));
+  }
+
+  // Show success
+  document.getElementById('lead-form').style.display    = 'none';
+  document.getElementById('success-card').style.display = 'block';
+
+  // WhatsApp confirm link
+  const waMsg = `Hi Drishtii Eyecare! I just booked a FREE eye test.\n\nName: ${name}\nPhone: ${phone}\nFor: ${interest}\nPreferred Time: ${time}\n\nPlease confirm my appointment. 🙏`;
+  document.getElementById('wa-confirm-link').href =
+    `https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`;
+
+  // Track in chat
+  addChatMsg(`✅ Great! ${name}'s appointment request has been submitted. We will call ${phone} within 30 minutes!`, 'bot');
+}
+
+// ════════════════════════════════════
+// CHAT WIDGET
+// ════════════════════════════════════
+let chatStep = 0;
+let chatName = '';
+let chatPhone = '';
+
+function toggleChat() {
+  const box = document.getElementById('chat-box');
+  box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  if (box.style.display === 'block') {
+    document.getElementById('chat-input').focus();
+  }
+}
+
+function addChatMsg(text, type) {
+  const msgs = document.getElementById('chat-messages');
+  const div  = document.createElement('div');
+  div.className = 'chat-msg ' + type;
+  div.innerHTML = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+const chatResponses = {
+  '1': 'book': `To book a FREE eye test, please share:\n1. Your name\n2. Mobile number\n\nOr fill the form above! 👆`,
+  '2': 'price': `Our pricing:\n👓 Frames from ₹499\n🔬 Lens from ₹699\n👁️ Eye Test: FREE\n\nFull packages start from ₹999!`,
+  '3': 'location': `📍 Drishtii Eyecare\nKolkata\n\n⏰ Mon-Sat: 10 AM - 8 PM\n📞 +91 90640 00639`,
+  '4': 'staff': `Connecting you to our staff...\n\nClick below to chat on WhatsApp:\n<a href="https://wa.me/${WA_NUM}" target="_blank" style="color:#00D4FF">💬 Open WhatsApp</a>`,
+};
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg   = input.value.trim();
+  if (!msg) return;
+
+  addChatMsg(msg, 'user');
+  input.value = '';
+
+  // Simple rule-based responses
+  setTimeout(async () => {
+    const lower = msg.toLowerCase();
+    let reply   = '';
+
+    if (lower === '1' || lower.includes('book') || lower.includes('appointment') || lower.includes('test')) {
+      reply = `Great! To book your FREE eye test:\n\n📝 Fill the form above OR\n📞 Call: +91 90640 00639\n\nWe are open Mon-Sat: 10 AM - 8 PM`;
+    } else if (lower === '2' || lower.includes('price') || lower.includes('cost') || lower.includes('rate')) {
+      reply = `💰 Our Prices:\n\n👓 Frames: ₹499 onwards\n🔬 Single Vision Lens: ₹699 pair\n💎 Progressive Lens: ₹2499 pair\n👁️ Eye Test: FREE\n\nAll prices inclusive of fitting!`;
+    if (lower === '3' || lower.includes('location') || lower.includes('address') || lower.includes('where') || lower.includes('কোথায়') || lower.includes('ঠিকানা')) {
+      reply = `📍 Drishtii Eyecare\nBethuadahari, Nadia\nWest Bengal\n\n⏰ সোম-শনি: সকাল ১০টা - রাত ৮টা\n📞 +91 90640 00639\n\n<a href="https://wa.me/919064000639" target="_blank" style="color:#00D4FF">💬 WhatsApp Us</a>`;
+    } else if (lower === '4' || lower.includes('staff') || lower.includes('human') || lower.includes('talk')) {
+      reply = `Connecting you to our team! 👋\n\n<a href="https://wa.me/${WA_NUM}?text=Hi! I need help from Drishtii Eyecare" target="_blank" style="color:#00D4FF;font-weight:700">💬 Chat on WhatsApp →</a>`;
+    } else if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey')) {
+      reply = `Hello! 👋 Welcome to ${STORE}!\n\nHow can I help you?\n1️⃣ Book Eye Test\n2️⃣ Check Prices\n3️⃣ Store Location\n4️⃣ Talk to Staff`;
+    } else if (lower.includes('thank')) {
+      reply = `You're welcome! 😊\nVisit us anytime at ${STORE}!\n📞 +91 90640 00639`;
+    } else {
+      // Use Gemini for unknown queries
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyBFVk5_N_lupoLFwFSbOBYLQ2LOY9oefLA`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({
+            contents: [{parts: [{text:
+              `You are a helpful assistant for ${STORE}, an optical store in Bethuadahari, Nadia, West Bengal.
+               Customer message: "${msg}"
+               Reply in 2-3 lines max in Bengali or English (match customer language). Be helpful, warm, and professional.
+               If they want to book or enquire, direct them to call +91 90640 00639
+               or fill the form on the page. Instagram: drishtii_eyecare. Never mention competitor stores.`
+            }]}]
+          })
+        });
+        const d = await r.json();
+        reply = d.candidates?.[0]?.content?.parts?.[0]?.text || `I'd be happy to help! Please call us at +91 90640 00639 or fill the form above. 😊`;
+      } catch(e) {
+        reply = `I'd be happy to help! 😊\n\nPlease call: +91 90640 00639\nOr fill the form above to book your FREE eye test!`;
+      }
+    }
+
+    addChatMsg(reply, 'bot');
+
+    // Save as lead if phone mentioned
+    const phoneMatch = msg.match(/[6-9]\d{9}/);
+    if (phoneMatch) {
+      fetch(BACKEND, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          action: 'saveLead',
+          name: 'Chat Lead',
+          phone: phoneMatch[0],
+          source: 'WEBSITE-CHAT',
+          interest: msg.substring(0,100),
+          storeId: 'DRISHTI-001'
+        })
+      }).catch(()=>{});
+    }
+  }, 600);
+}
+
+// ════════════════════════════════════
+// TOAST
+// ════════════════════════════════════
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = type;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// Remove error class on input
+document.querySelectorAll('.form-control').forEach(el => {
+  el.addEventListener('input', () => el.classList.remove('error'));
+});
+
+// Auto-show chat after 15 seconds
+setTimeout(() => {
+  const box = document.getElementById('chat-box');
+  if (box.style.display !== 'block') {
+    box.style.display = 'block';
+    setTimeout(() => {
+      addChatMsg('👋 নমস্কার! বিনামূল্যে চোখ পরীক্ষা বুক করতে চান? নিচে টাইপ করুন!', 'bot');
+    }, 500);
+  }
+}, 15000);
+</script>
+</body>
+</html>
