@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drishtii Eyecare — Optical Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0A1628;
+  --navy2: #112240;
+  --cyan: #00D4FF;
+  --cyan2: #00A8CC;
+  --gold: #FFD700;
+  --white: #FFFFFF;
+  --bg: #F0F4F8;
+  --card: #FFFFFF;
+  --text: #1a2332;
+  --text2: #5a6a7e;
+  --border: #e2e8f0;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --sidebar-w: 240px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position:fixed; top:0; left:0; width:var(--sidebar-w);
+  height:100vh; background:var(--navy);
+  display:flex; flex-direction:column;
+  z-index:100; transition:width .3s;
+  box-shadow: 4px 0 20px rgba(0,0,0,.3);
+}
+.sidebar-logo {
+  padding:20px 18px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.sidebar-logo h1 {
+  font-family:'Sora',sans-serif;
+  font-size:18px; font-weight:800;
+  color:var(--white); letter-spacing:-.3px;
+}
+.sidebar-logo span { color:var(--cyan); }
+.sidebar-logo p { font-size:10px; color:rgba(255,255,255,.4); margin-top:2px; }
+.nav-list { flex:1; padding:10px 0; overflow-y:auto; }
+.nav-item {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 18px; cursor:pointer;
+  color:rgba(255,255,255,.55); font-size:13.5px; font-weight:500;
+  transition:all .2s; border-left:3px solid transparent;
+  user-select:none;
+}
+.nav-item:hover { color:var(--white); background:rgba(255,255,255,.05); }
+.nav-item.active {
+  color:var(--cyan); background:rgba(0,212,255,.1);
+  border-left-color:var(--cyan);
+}
+.nav-item svg { width:18px; height:18px; flex-shrink:0; }
+.nav-label { white-space:nowrap; }
+.sidebar-footer {
+  padding:14px 18px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:rgba(255,255,255,.35); font-size:11px;
+}
+
+/* ── TOPBAR ── */
+#topbar {
+  position:fixed; top:0; left:var(--sidebar-w); right:0; height:60px;
+  background:var(--white); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 24px; z-index:99;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+#page-title {
+  font-family:'Sora',sans-serif;
+  font-size:17px; font-weight:700; color:var(--navy);
+}
+.topbar-right { display:flex; align-items:center; gap:14px; }
+#live-time {
+  font-size:12px; color:var(--text2);
+  background:var(--bg); padding:5px 12px;
+  border-radius:20px; font-weight:500;
+}
+.top-btn {
+  padding:7px 16px; border-radius:20px;
+  font-size:12.5px; font-weight:600; cursor:pointer;
+  border:none; transition:all .2s;
+}
+.btn-cyan { background:var(--cyan); color:var(--navy); }
+.btn-cyan:hover { background:var(--cyan2); }
+.btn-outline { background:transparent; border:1.5px solid var(--border); color:var(--text2); }
+.btn-outline:hover { border-color:var(--cyan); color:var(--cyan); }
+
+/* ── MAIN CONTENT ── */
+#main {
+  margin-left:var(--sidebar-w);
+  margin-top:60px;
+  padding:24px;
+  min-height:calc(100vh - 60px);
+}
+.page { display:none; animation:fadeIn .25s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── CARDS ── */
+.card {
+  background:var(--card); border-radius:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,.06);
+  padding:20px; margin-bottom:20px;
+}
+.card-title {
+  font-family:'Sora',sans-serif;
+  font-size:14px; font-weight:700;
+  color:var(--navy); margin-bottom:16px;
+  display:flex; align-items:center; gap:8px;
+}
+.card-title svg { width:16px; height:16px; color:var(--cyan); }
+
+/* ── STAT CARDS ── */
+.stats-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:16px; margin-bottom:24px;
+}
+.stat-card {
+  background:var(--card); border-radius:16px;
+  padding:18px; box-shadow:0 2px 12px rgba(0,0,0,.06);
+  border-top:3px solid var(--cyan);
+  transition:transform .2s;
+}
+.stat-card:hover { transform:translateY(-2px); }
+.stat-card.green { border-top-color:var(--success); }
+.stat-card.orange { border-top-color:var(--warning); }
+.stat-card.red { border-top-color:var(--danger); }
+.stat-card.gold { border-top-color:var(--gold); }
+.stat-label { font-size:11px; color:var(--text2); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+.stat-value { font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:var(--navy); margin:6px 0 2px; }
+.stat-sub { font-size:11px; color:var(--text2); }
+
+/* ── FORMS ── */
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+.form-group { display:flex; flex-direction:column; gap:5px; }
+.form-group label { font-size:12px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:.4px; }
+.form-control {
+  padding:10px 14px; border:1.5px solid var(--border);
+  border-radius:10px; font-size:14px; font-family:'DM Sans',sans-serif;
+  color:var(--text); background:var(--white);
+  transition:border-color .2s; outline:none;
+}
+.form-control:focus { border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,212,255,.1); }
+.form-control.error { border-color:var(--danger); }
+select.form-control { cursor:pointer; }
+textarea.form-control { resize:vertical; min-height:80px; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding:10px 20px; border-radius:10px;
+  font-size:13.5px; font-weight:600;
+  cursor:pointer; border:none;
+  display:inline-flex; align-items:center; gap:7px;
+  transition:all .2s; font-family:'DM Sans',sans-serif;
+}
+.btn-primary { background:var(--navy); color:var(--white); }
+.btn-primary:hover { background:var(--navy2); transform:translateY(-1px); }
+.btn-secondary { background:var(--cyan); color:var(--navy); }
+.btn-secondary:hover { background:var(--cyan2); }
+.btn-success { background:var(--success); color:var(--white); }
+.btn-danger { background:var(--danger); color:var(--white); }
+.btn-ghost { background:var(--bg); color:var(--text); border:1.5px solid var(--border); }
+.btn-ghost:hover { border-color:var(--cyan); color:var(--cyan); }
+.btn-sm { padding:7px 14px; font-size:12px; }
+.btn-group { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+
+/* ── TABLES ── */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+thead tr { background:var(--navy); }
+thead th { padding:11px 14px; text-align:left; color:var(--white); font-size:12px; font-weight:600; white-space:nowrap; }
+tbody tr { border-bottom:1px solid var(--border); transition:background .15s; }
+tbody tr:hover { background:#f8faff; }
+tbody td { padding:11px 14px; color:var(--text); }
+
+/* ── BADGES ── */
+.badge {
+  display:inline-flex; align-items:center;
+  padding:3px 10px; border-radius:20px;
+  font-size:11px; font-weight:700;
+}
+.badge-green { background:#dcfce7; color:#166534; }
+.badge-orange { background:#fef3c7; color:#92400e; }
+.badge-red { background:#fee2e2; color:#991b1b; }
+.badge-blue { background:#dbeafe; color:#1e40af; }
+.badge-cyan { background:#cffafe; color:#164e63; }
+.badge-gold { background:#fef9c3; color:#713f12; }
+
+/* ── REFRACTION TABLE ── */
+.rx-table { width:100%; border-collapse:collapse; margin-bottom:16px; }
+.rx-table th, .rx-table td {
+  border:1.5px solid var(--border);
+  padding:8px 10px; text-align:center;
+  font-size:13px;
+}
+.rx-table thead { background:var(--navy); }
+.rx-table thead th { color:var(--white); font-size:12px; font-weight:600; }
+.rx-table .eye-label {
+  background:rgba(0,212,255,.08); font-weight:700;
+  color:var(--navy); text-align:left; padding-left:14px;
+}
+.rx-input {
+  width:80px; padding:6px 8px;
+  border:1.5px solid var(--border); border-radius:7px;
+  text-align:center; font-size:13px;
+  font-family:'DM Sans',sans-serif;
+  transition:border-color .2s; outline:none;
+}
+.rx-input:focus { border-color:var(--cyan); }
+.rx-input.sph-input { width:85px; }
+
+/* ── BILLING ITEMS TABLE ── */
+.items-table { width:100%; border-collapse:collapse; font-size:13px; }
+.items-table th { background:var(--navy); color:var(--white); padding:10px 12px; text-align:left; font-size:12px; }
+.items-table td { padding:8px 12px; border-bottom:1px solid var(--border); }
+.items-table tr:hover td { background:#f8faff; }
+.del-btn {
+  background:var(--danger); color:white;
+  border:none; border-radius:6px;
+  padding:4px 10px; cursor:pointer; font-size:12px;
+}
+
+/* ── PRICE SUMMARY ── */
+.price-summary {
+  background:var(--navy); color:var(--white);
+  border-radius:14px; padding:18px 20px;
+}
+.price-row {
+  display:flex; justify-content:space-between;
+  align-items:center; padding:5px 0;
+  font-size:13.5px; border-bottom:1px solid rgba(255,255,255,.08);
+}
+.price-row:last-child { border-bottom:none; }
+.price-row.total {
+  font-family:'Sora',sans-serif; font-size:18px; font-weight:800;
+  color:var(--gold); padding-top:10px; margin-top:4px;
+}
+.price-row.gst { color:rgba(255,255,255,.6); font-size:12.5px; }
+
+/* ── SEARCH BOX ── */
+.search-box {
+  display:flex; align-items:center; gap:10px;
+  background:var(--white); border:1.5px solid var(--border);
+  border-radius:12px; padding:10px 16px;
+  margin-bottom:16px; transition:border-color .2s;
+}
+.search-box:focus-within { border-color:var(--cyan); }
+.search-box input {
+  border:none; outline:none; flex:1;
+  font-size:14px; font-family:'DM Sans',sans-serif;
+  background:transparent;
+}
+.search-box svg { color:var(--text2); width:18px; height:18px; }
+
+/* ── CUSTOMER CARDS ── */
+.cx-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+.cx-card {
+  background:var(--card); border-radius:14px;
+  padding:16px; border:1.5px solid var(--border);
+  cursor:pointer; transition:all .2s;
+}
+.cx-card:hover { border-color:var(--cyan); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,255,.1); }
+.cx-avatar {
+  width:44px; height:44px; border-radius:50%;
+  background:var(--navy); color:var(--cyan);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Sora',sans-serif; font-size:16px; font-weight:800;
+  margin-bottom:10px;
+}
+.cx-name { font-weight:700; font-size:15px; color:var(--navy); }
+.cx-phone { font-size:12.5px; color:var(--text2); margin-top:2px; }
+.cx-meta { display:flex; justify-content:space-between; margin-top:10px; }
+.cx-stat { text-align:center; }
+.cx-stat-val { font-weight:700; font-size:14px; color:var(--navy); }
+.cx-stat-lbl { font-size:10px; color:var(--text2); }
+
+/* ── TOAST ── */
+#toast {
+  position:fixed; bottom:24px; right:24px;
+  padding:14px 22px; border-radius:12px;
+  font-size:14px; font-weight:600; color:var(--white);
+  z-index:9999; display:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+#toast.success { background:var(--success); }
+#toast.error { background:var(--danger); }
+#toast.info { background:var(--cyan); color:var(--navy); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.5); z-index:200;
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--white); border-radius:20px;
+  padding:28px; width:90%; max-width:700px;
+  max-height:85vh; overflow-y:auto;
+  animation:fadeIn .2s ease;
+}
+.modal-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:20px;
+}
+.modal-title { font-family:'Sora',sans-serif; font-size:18px; font-weight:800; color:var(--navy); }
+.close-btn { background:none; border:none; cursor:pointer; font-size:22px; color:var(--text2); }
+.close-btn:hover { color:var(--danger); }
+
+/* ── SECTION TABS ── */
+.section-tabs { display:flex; gap:4px; margin-bottom:20px; background:var(--bg); border-radius:12px; padding:4px; }
+.section-tab {
+  padding:8px 18px; border-radius:9px;
+  font-size:13px; font-weight:600; cursor:pointer;
+  border:none; background:transparent; color:var(--text2);
+  transition:all .2s; font-family:'DM Sans',sans-serif;
+}
+.section-tab.active { background:var(--navy); color:var(--white); }
+
+/* ── PRINT ── */
+@media print {
+  #sidebar, #topbar, .no-print, .btn-group { display:none !important; }
+  #main { margin:0 !important; padding:0 !important; }
+  .print-card {
+    display:block !important;
+    font-family:serif; font-size:12px;
+    border:1px solid #000; padding:15mm;
+  }
+  body { background:white; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width:768px) {
+  :root { --sidebar-w:60px; }
+  .nav-label { display:none; }
+  .sidebar-logo h1, .sidebar-logo p { display:none; }
+  #main { padding:16px; }
+  .form-grid { grid-template-columns:1fr; }
+}
+
+/* ── MISC ── */
+.section-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:20px;
+}
+.section-header h2 {
+  font-family:'Sora',sans-serif; font-size:20px; font-weight:800; color:var(--navy);
+}
+.divider { height:1px; background:var(--border); margin:18px 0; }
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+@media(max-width:900px){ .two-col,.three-col { grid-template-columns:1fr; } }
+.text-right { text-align:right; }
+.text-center { text-align:center; }
+.mt-8 { margin-top:8px; } .mt-16 { margin-top:16px; }
+.flex { display:flex; } .items-center { align-items:center; }
+.gap-8 { gap:8px; } .gap-12 { gap:12px; }
+.w-full { width:100%; }
+.rx-section-title {
+  background:rgba(0,212,255,.08); border-left:4px solid var(--cyan);
+  padding:8px 14px; border-radius:0 8px 8px 0;
+  font-weight:700; font-size:13px; color:var(--navy);
+  margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Drishti<span>i</span></h1>
+    <p>Optical Management System</p>
+  </div>
+  <nav class="nav-list">
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" data-page="register" onclick="showPage('register')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">New Patient</span>
+    </div>
+    <div class="nav-item" data-page="eyetest" onclick="showPage('eyetest')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span class="nav-label">Eye Test</span>
+    </div>
+    <div class="nav-item" data-page="billing" onclick="showPage('billing')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span class="nav-label">Billing</span>
+    </div>
+    <div class="nav-item" data-page="customers" onclick="showPage('customers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="nav-label">Customers</span>
+    </div>
+    <div class="nav-item" data-page="orders" onclick="showPage('orders')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="nav-label">Orders</span>
+    </div>
+    <div class="nav-item" data-page="inventory" onclick="showPage('inventory')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2M8 7V5a2 2 0 00-4 0v2"/></svg>
+      <span class="nav-label">Inventory</span>
+    </div>
+    <div class="nav-item" data-page="reports" onclick="showPage('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="nav-label">Reports</span>
+    </div>
+    <div class="nav-item" data-page="settings" onclick="showPage('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span class="nav-label">Settings</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">v2.0 • Drishtii Eyecare</div>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div id="page-title">Dashboard</div>
+  <div class="topbar-right">
+    <div id="live-time"></div>
+    <button class="top-btn btn-cyan" onclick="showPage('register')">+ New Patient</button>
+    <button class="top-btn btn-outline" onclick="showPage('billing')">New Bill</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+
+<!-- ══════════ PAGE: DASHBOARD ══════════ -->
+<div id="page-dashboard" class="page active">
+  <div class="stats-grid">
+    <div class="stat-card green">
+      <div class="stat-label">Today Revenue</div>
+      <div class="stat-value" id="dash-revenue">₹0</div>
+      <div class="stat-sub">0 bills today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Patients Today</div>
+      <div class="stat-value" id="dash-patients">0</div>
+      <div class="stat-sub">Walk-in + Appointments</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Pending Orders</div>
+      <div class="stat-value" id="dash-orders">0</div>
+      <div class="stat-sub">Lens lab orders</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Customers</div>
+      <div class="stat-value" id="dash-total-cx">0</div>
+      <div class="stat-sub">Registered patients</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Low Stock</div>
+      <div class="stat-value" id="dash-lowstock">0</div>
+      <div class="stat-sub">Items below reorder</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Eye Tests Today</div>
+      <div class="stat-value" id="dash-tests">0</div>
+      <div class="stat-sub">Refraction done</div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+        Recent Transactions
+      </div>
+      <div class="table-wrap">
+        <table id="dash-bills-table">
+          <thead><tr><th>Invoice</th><th>Patient</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="dash-bills-body">
+            <tr><td colspan="4" class="text-center" style="color:var(--text2);padding:20px">No bills yet today</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/></svg>
+        Quick Actions
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button class="btn btn-primary w-full" onclick="showPage('register')">👤 New Patient</button>
+        <button class="btn btn-secondary w-full" onclick="showPage('eyetest')">👁️ Eye Test</button>
+        <button class="btn btn-ghost w-full" onclick="showPage('billing')">🧾 New Bill</button>
+        <button class="btn btn-ghost w-full" onclick="showPage('customers')">📋 Customers</button>
+      </div>
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:10px">Today's Checklist</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox"> Open shop & switch on displays</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox"> Check cash opening balance</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox"> Review pending orders</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox"> Clean display frames</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer"><input type="checkbox"> Check inventory alerts</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: REGISTER ══════════ -->
+<div id="page-register" class="page">
+  <div class="section-header">
+    <h2>👤 New Patient Registration</h2>
+    <button class="btn btn-ghost btn-sm" onclick="showPage('customers')">View All Patients</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Patient Information</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="reg-name" class="form-control" placeholder="Patient full name">
+      </div>
+      <div class="form-group">
+        <label>Mobile Number *</label>
+        <input type="tel" id="reg-phone" class="form-control" placeholder="10-digit mobile" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="reg-age" class="form-control" placeholder="Age in years" min="1" max="120">
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="reg-gender" class="form-control">
+          <option value="">Select</option>
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="reg-dob" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" class="form-control" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label>Occupation</label>
+        <input type="text" id="reg-occ" class="form-control" placeholder="e.g. Teacher, Student">
+      </div>
+      <div class="form-group">
+        <label>Visit Type</label>
+        <select id="reg-visit" class="form-control">
+          <option>New Patient</option>
+          <option>Follow-up</option>
+          <option>Frame Change</option>
+          <option>Lens Change</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Chief Complaint</label>
+        <select id="reg-complaint" class="form-control">
+          <option>Blur Vision</option>
+          <option>Headache</option>
+          <option>Eye Strain</option>
+          <option>Routine Checkup</option>
+          <option>Watering</option>
+          <option>Redness</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Referred By</label>
+        <input type="text" id="reg-ref" class="form-control" placeholder="Name or source">
+      </div>
+      <div class="form-group">
+        <label>Source</label>
+        <select id="reg-source" class="form-control">
+          <option>Walk-in</option>
+          <option>Referral</option>
+          <option>Instagram</option>
+          <option>Google</option>
+          <option>Eye Camp</option>
+          <option>WhatsApp</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Address</label>
+        <textarea id="reg-address" class="form-control" placeholder="Full address" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="card-title">Medical History</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px 24px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Diabetes"> Diabetes</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Hypertension"> Hypertension</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Glaucoma"> Glaucoma</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Cataract"> Cataract</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Retina Issue"> Retina Issue</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Previous Surgery"> Previous Surgery</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" class="med-history" value="Allergy"> Allergy</label>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="savePatient()">💾 Save Patient</button>
+      <button class="btn btn-secondary" onclick="saveAndGoToEyeTest()">👁️ Save & Do Eye Test</button>
+      <button class="btn btn-ghost" onclick="clearRegForm()">🗑️ Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: EYE TEST ══════════ -->
+<div id="page-eyetest" class="page">
+  <div class="section-header">
+    <h2>👁️ Eye Test / Refraction</h2>
+    <button class="btn btn-ghost btn-sm" onclick="printPrescription()">🖨️ Print Rx</button>
+  </div>
+
+  <!-- Patient Search -->
+  <div class="card">
+    <div class="card-title">Patient Search</div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="et-search" placeholder="Search by phone or name..." oninput="searchPatientForEyeTest()">
+    </div>
+    <div id="et-patient-card" style="display:none;background:rgba(0,212,255,.06);border:1.5px solid var(--cyan);border-radius:12px;padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700;font-size:15px" id="et-pt-name">-</div>
+          <div style="font-size:12.5px;color:var(--text2)" id="et-pt-info">-</div>
+        </div>
+        <span class="badge badge-cyan" id="et-pt-id">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refraction Tabs -->
+  <div class="card">
+    <div class="section-tabs">
+      <button class="section-tab active" onclick="showRxTab('subjective',this)">Subjective Refraction</button>
+      <button class="section-tab" onclick="showRxTab('final',this)">Final Prescription</button>
+    </div>
+
+    <!-- SUBJECTIVE -->
+    <div id="rx-subjective">
+      <div class="rx-section-title">📐 Subjective Refraction</div>
+      <div style="overflow-x:auto">
+        <table class="rx-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding-left:14px">Eye</th>
+              <th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>VA (Dist)</th><th>VA (Near)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="eye-label">Right Eye (OD)</td>
+              <td><input type="number" class="rx-input sph-input" id="sub-re-sph" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="sub-re-cyl" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="sub-re-axis" min="1" max="180" placeholder="--"></td>
+              <td><input type="number" class="rx-input" id="sub-re-add" step="0.25" min="0" placeholder="0.00"></td>
+              <td><select class="rx-input" id="sub-re-vad"><option>6/6</option><option>6/9</option><option>6/12</option><option>6/18</option><option>6/24</option><option>6/36</option><option>6/60</option><option>CF</option><option>HM</option></select></td>
+              <td><select class="rx-input" id="sub-re-van"><option>N5</option><option>N6</option><option>N8</option><option>N10</option><option>N12</option><option>N18</option></select></td>
+            </tr>
+            <tr>
+              <td class="eye-label">Left Eye (OS)</td>
+              <td><input type="number" class="rx-input sph-input" id="sub-le-sph" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="sub-le-cyl" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="sub-le-axis" min="1" max="180" placeholder="--"></td>
+              <td><input type="number" class="rx-input" id="sub-le-add" step="0.25" min="0" placeholder="0.00"></td>
+              <td><select class="rx-input" id="sub-le-vad"><option>6/6</option><option>6/9</option><option>6/12</option><option>6/18</option><option>6/24</option><option>6/36</option><option>6/60</option><option>CF</option><option>HM</option></select></td>
+              <td><select class="rx-input" id="sub-le-van"><option>N5</option><option>N6</option><option>N8</option><option>N10</option><option>N12</option><option>N18</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FINAL -->
+    <div id="rx-final" style="display:none">
+      <div class="rx-section-title">✅ Final Prescription</div>
+      <div style="overflow-x:auto">
+        <table class="rx-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding-left:14px">Eye</th>
+              <th>SPH</th><th>CYL</th><th>AXIS</th><th>ADD</th><th>VA (Dist)</th><th>VA (Near)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="eye-label">Right Eye (OD)</td>
+              <td><input type="number" class="rx-input sph-input" id="fin-re-sph" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="fin-re-cyl" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="fin-re-axis" min="1" max="180" placeholder="--"></td>
+              <td><input type="number" class="rx-input" id="fin-re-add" step="0.25" min="0" placeholder="0.00"></td>
+              <td><select class="rx-input" id="fin-re-vad"><option>6/6</option><option>6/9</option><option>6/12</option><option>6/18</option><option>6/24</option><option>6/36</option><option>6/60</option><option>CF</option><option>HM</option></select></td>
+              <td><select class="rx-input" id="fin-re-van"><option>N5</option><option>N6</option><option>N8</option><option>N10</option><option>N12</option><option>N18</option></select></td>
+            </tr>
+            <tr>
+              <td class="eye-label">Left Eye (OS)</td>
+              <td><input type="number" class="rx-input sph-input" id="fin-le-sph" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="fin-le-cyl" step="0.25" placeholder="0.00"></td>
+              <td><input type="number" class="rx-input" id="fin-le-axis" min="1" max="180" placeholder="--"></td>
+              <td><input type="number" class="rx-input" id="fin-le-add" step="0.25" min="0" placeholder="0.00"></td>
+              <td><select class="rx-input" id="fin-le-vad"><option>6/6</option><option>6/9</option><option>6/12</option><option>6/18</option><option>6/24</option><option>6/36</option><option>6/60</option><option>CF</option><option>HM</option></select></td>
+              <td><select class="rx-input" id="fin-le-van"><option>N5</option><option>N6</option><option>N8</option><option>N10</option><option>N12</option><option>N18</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Additional Measurements -->
+    <div class="divider"></div>
+    <div class="card-title">Additional Measurements</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>PD Right (mm)</label>
+        <input type="number" id="et-pd-r" class="form-control" placeholder="e.g. 32" min="25" max="40" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>PD Left (mm)</label>
+        <input type="number" id="et-pd-l" class="form-control" placeholder="e.g. 30" min="25" max="40" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>PD Total (mm)</label>
+        <input type="number" id="et-pd-total" class="form-control" placeholder="e.g. 62" min="50" max="80">
+      </div>
+      <div class="form-group">
+        <label>IOP Right (mmHg)</label>
+        <input type="number" id="et-iop-r" class="form-control" placeholder="e.g. 14">
+      </div>
+      <div class="form-group">
+        <label>IOP Left (mmHg)</label>
+        <input type="number" id="et-iop-l" class="form-control" placeholder="e.g. 15">
+      </div>
+      <div class="form-group">
+        <label>Color Vision</label>
+        <select id="et-color" class="form-control">
+          <option>Normal</option><option>Defective</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cover Test</label>
+        <select id="et-cover" class="form-control">
+          <option>Ortho</option><option>Exophoria</option><option>Esophoria</option><option>Tropia</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Recommended Lens</label>
+        <select id="et-lens-rec" class="form-control">
+          <option>Single Vision</option>
+          <option>Bifocal</option>
+          <option>Progressive</option>
+          <option>KT Lens</option>
+          <option>Contact Lens</option>
+          <option>No Change</option>
+          <option>Refer for Surgery</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Examining Doctor</label>
+        <input type="text" id="et-doctor" class="form-control" placeholder="Doctor / Optometrist name">
+      </div>
+      <div class="form-group">
+        <label>Next Review Date</label>
+        <input type="date" id="et-next-review" class="form-control">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Slit Lamp Findings</label>
+        <textarea id="et-slitlamp" class="form-control" placeholder="Slit lamp examination findings..." rows="2"></textarea>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Advice to Patient</label>
+        <textarea id="et-advice" class="form-control" placeholder="Advice, instructions..." rows="2"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="saveEyeTest()">💾 Save Eye Test</button>
+      <button class="btn btn-secondary" onclick="saveEyeTestAndBill()">🧾 Save & Proceed to Billing</button>
+      <button class="btn btn-ghost" onclick="printPrescription()">🖨️ Print Prescription</button>
+      <button class="btn btn-ghost" onclick="whatsappPrescription()">📱 Send on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: BILLING ══════════ -->
+<div id="page-billing" class="page">
+  <div class="section-header">
+    <h2>🧾 Billing & Invoice</h2>
+    <div class="flex gap-8">
+      <span style="font-size:13px;color:var(--text2)">Invoice: </span>
+      <span style="font-size:13px;font-weight:700;color:var(--navy)" id="inv-number">DRK-2026-0001</span>
+    </div>
+  </div>
+
+  <!-- Customer Search -->
+  <div class="card">
+    <div class="card-title">Patient Search</div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="bill-search" placeholder="Search patient by phone or name..." oninput="searchPatientForBilling()">
+    </div>
+    <div id="bill-patient-card" style="display:none;background:rgba(0,212,255,.06);border:1.5px solid var(--cyan);border-radius:12px;padding:14px">
+      <div class="flex items-center gap-12">
+        <div class="cx-avatar" id="bill-pt-avatar">-</div>
+        <div>
+          <div style="font-weight:700;font-size:15px" id="bill-pt-name">-</div>
+          <div style="font-size:12.5px;color:var(--text2)" id="bill-pt-info">-</div>
+        </div>
+        <div style="margin-left:auto">
+          <span class="badge badge-gold">⭐ <span id="bill-pt-points">0</span> pts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frame Section -->
+  <div class="card">
+    <div class="card-title">🕶️ Frame Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Brand</label>
+        <input type="text" id="frame-brand" class="form-control" placeholder="e.g. Ray-Ban, Titan">
+      </div>
+      <div class="form-group">
+        <label>Model No.</label>
+        <input type="text" id="frame-model" class="form-control" placeholder="Model number">
+      </div>
+      <div class="form-group">
+        <label>Color</label>
+        <input type="text" id="frame-color" class="form-control" placeholder="e.g. Black, Gold">
+      </div>
+      <div class="form-group">
+        <label>Size</label>
+        <input type="text" id="frame-size" class="form-control" placeholder="e.g. 52□18-140">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="frame-type" class="form-control">
+          <option>Full Rim</option><option>Half Rim</option>
+          <option>Rimless</option><option>Supra</option><option>Folder</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Material</label>
+        <select id="frame-material" class="form-control">
+          <option>Metal</option><option>TR90</option><option>Acetate</option>
+          <option>Titanium</option><option>Stainless Steel</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>MRP (₹)</label>
+        <input type="number" id="frame-mrp" class="form-control" placeholder="0.00" oninput="calcBill()">
+      </div>
+      <div class="form-group">
+        <label>Selling Price (₹)</label>
+        <input type="number" id="frame-price" class="form-control" placeholder="0.00" oninput="calcBill()">
+      </div>
+      <div class="form-group">
+        <label>Qty</label>
+        <input type="number" id="frame-qty" class="form-control" value="1" min="0" oninput="calcBill()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Lens Section -->
+  <div class="card">
+    <div class="card-title">🔬 Lens Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Lens Type</label>
+        <select id="lens-type" class="form-control">
+          <option>Single Vision</option><option>Bifocal</option>
+          <option>Progressive</option><option>Reading</option>
+          <option>Zero Power</option><option>KT Lens</option><option>Contact</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Brand</label>
+        <select id="lens-brand" class="form-control">
+          <option>Zeiss</option><option>Essilor</option><option>Hoya</option>
+          <option>Crizal</option><option>Nikon</option><option>Rodenstock</option>
+          <option>Local</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Index</label>
+        <select id="lens-index" class="form-control">
+          <option>1.50</option><option>1.56</option><option>1.61</option>
+          <option>1.67</option><option>1.74</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Coating</label>
+        <select id="lens-coating" class="form-control">
+          <option>UC</option><option>HC</option><option>HMC</option>
+          <option>SHMC</option><option>Blue Block (DX)</option>
+          <option>Photochromic</option><option>Polarized</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>OD (Right) SPH</label>
+        <input type="number" id="lens-od-sph" class="form-control" step="0.25" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>OD CYL</label>
+        <input type="number" id="lens-od-cyl" class="form-control" step="0.25" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>OD AXIS</label>
+        <input type="number" id="lens-od-axis" class="form-control" min="1" max="180" placeholder="--">
+      </div>
+      <div class="form-group">
+        <label>OS (Left) SPH</label>
+        <input type="number" id="lens-os-sph" class="form-control" step="0.25" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>OS CYL</label>
+        <input type="number" id="lens-os-cyl" class="form-control" step="0.25" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>OS AXIS</label>
+        <input type="number" id="lens-os-axis" class="form-control" min="1" max="180" placeholder="--">
+      </div>
+      <div class="form-group">
+        <label>ADD</label>
+        <input type="number" id="lens-add" class="form-control" step="0.25" min="0" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>Lab Name</label>
+        <input type="text" id="lens-lab" class="form-control" placeholder="Lab name">
+      </div>
+      <div class="form-group">
+        <label>Expected Date</label>
+        <input type="date" id="lens-eta" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Lens MRP (₹)</label>
+        <input type="number" id="lens-mrp" class="form-control" placeholder="0.00" oninput="calcBill()">
+      </div>
+      <div class="form-group">
+        <label>Lens Selling Price (₹)</label>
+        <input type="number" id="lens-price" class="form-control" placeholder="0.00" oninput="calcBill()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Items -->
+  <div class="card">
+    <div class="card-title">📦 Additional Items</div>
+    <table class="items-table" id="extra-items-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Description</th><th>Category</th>
+          <th>Qty</th><th>Rate (₹)</th><th>Amount (₹)</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="extra-items-body"></tbody>
+    </table>
+    <button class="btn btn-ghost btn-sm mt-8" onclick="addExtraItem()">+ Add Item</button>
+  </div>
+
+  <!-- Price Summary + Payment -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Payment</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cash (₹)</label>
+          <input type="number" id="pay-cash" class="form-control" placeholder="0" oninput="calcPayment()">
+        </div>
+        <div class="form-group">
+          <label>UPI (₹)</label>
+          <input type="number" id="pay-upi" class="form-control" placeholder="0" oninput="calcPayment()">
+        </div>
+        <div class="form-group">
+          <label>Card (₹)</label>
+          <input type="number" id="pay-card" class="form-control" placeholder="0" oninput="calcPayment()">
+        </div>
+        <div class="form-group">
+          <label>UPI / Txn Ref</label>
+          <input type="text" id="pay-ref" class="form-control" placeholder="Ref number">
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px">
+        <span>Total Paid:</span>
+        <strong id="total-paid-disp">₹0</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px">
+        <span>Balance Due:</span>
+        <strong id="balance-disp" style="color:var(--danger)">₹0</strong>
+      </div>
+      <div style="margin-top:10px">
+        <span id="pay-status-badge" class="badge badge-orange">PENDING</span>
+      </div>
+      <div class="divider"></div>
+      <div class="form-group">
+        <label>Discount (₹)</label>
+        <input type="number" id="bill-discount" class="form-control" placeholder="0" oninput="calcBill()">
+      </div>
+    </div>
+    <div class="price-summary">
+      <div class="price-row"><span>Frame Amount</span><span id="ps-frame">₹0</span></div>
+      <div class="price-row"><span>Lens Amount</span><span id="ps-lens">₹0</span></div>
+      <div class="price-row"><span>Other Items</span><span id="ps-other">₹0</span></div>
+      <div class="price-row"><span>Sub Total</span><span id="ps-sub">₹0</span></div>
+      <div class="price-row"><span>Discount</span><span id="ps-disc" style="color:#f87171">-₹0</span></div>
+      <div class="price-row"><span>Taxable Amount</span><span id="ps-taxable">₹0</span></div>
+      <div class="price-row gst"><span>CGST @6% (Frame/Lens)</span><span id="ps-cgst6">₹0</span></div>
+      <div class="price-row gst"><span>SGST @6% (Frame/Lens)</span><span id="ps-sgst6">₹0</span></div>
+      <div class="price-row gst"><span>CGST @9% (Services)</span><span id="ps-cgst9">₹0</span></div>
+      <div class="price-row gst"><span>SGST @9% (Services)</span><span id="ps-sgst9">₹0</span></div>
+      <div class="price-row total"><span>GRAND TOTAL</span><span id="ps-grand">₹0</span></div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="saveBill()">💾 Save Bill</button>
+    <button class="btn btn-secondary" onclick="printInvoice()">🖨️ Print Invoice</button>
+    <button class="btn btn-ghost" onclick="whatsappBill()">📱 WhatsApp Bill</button>
+    <button class="btn btn-ghost" onclick="clearBillForm()">🗑️ Clear</button>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: CUSTOMERS ══════════ -->
+<div id="page-customers" class="page">
+  <div class="section-header">
+    <h2>👥 Customer Database</h2>
+    <button class="btn btn-primary btn-sm" onclick="showPage('register')">+ New Patient</button>
+  </div>
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="cx-search" placeholder="Search by name or phone..." oninput="renderCustomers()">
+  </div>
+  <div class="cx-grid" id="cx-grid">
+    <div style="grid-column:1/-1;text-align:center;color:var(--text2);padding:40px">
+      No patients registered yet. <a href="#" onclick="showPage('register')" style="color:var(--cyan)">Register first patient →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: ORDERS ══════════ -->
+<div id="page-orders" class="page">
+  <div class="section-header">
+    <h2>📋 Lens Orders Tracker</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px" id="orders-kanban">
+    <div class="card">
+      <div class="card-title" style="color:var(--warning)">📋 Order Placed</div>
+      <div id="col-placed" style="min-height:80px"><p style="color:var(--text2);font-size:13px;text-align:center;padding:20px">No orders</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--cyan)">🔬 At Lab</div>
+      <div id="col-lab" style="min-height:80px"><p style="color:var(--text2);font-size:13px;text-align:center;padding:20px">No orders</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--success)">✅ Ready</div>
+      <div id="col-ready" style="min-height:80px"><p style="color:var(--text2);font-size:13px;text-align:center;padding:20px">No orders</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--navy)">📦 Delivered</div>
+      <div id="col-delivered" style="min-height:80px"><p style="color:var(--text2);font-size:13px;text-align:center;padding:20px">No orders</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: INVENTORY ══════════ -->
+<div id="page-inventory" class="page">
+  <div class="section-header">
+    <h2>📦 Inventory</h2>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('inv-modal').classList.add('open')">+ Add Product</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Stock List</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>Brand</th><th>Type</th><th>Qty</th><th>MRP</th><th>Reorder</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="inv-body">
+          <tr><td colspan="8" class="text-center" style="color:var(--text2);padding:20px">No products added yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: REPORTS ══════════ -->
+<div id="page-reports" class="page">
+  <div class="section-header">
+    <h2>📊 Reports & Analytics</h2>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card green">
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value" id="rep-total-rev">₹0</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Bills</div>
+      <div class="stat-value" id="rep-total-bills">0</div>
+      <div class="stat-sub">Invoices generated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Patients</div>
+      <div class="stat-value" id="rep-total-cx">0</div>
+      <div class="stat-sub">Registered</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Avg Bill Value</div>
+      <div class="stat-value" id="rep-avg-bill">₹0</div>
+      <div class="stat-sub">Per invoice</div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Recent Bills</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Invoice</th><th>Patient</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody id="rep-bills-body">
+            <tr><td colspan="4" class="text-center" style="color:var(--text2);padding:20px">No bills yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Eye Tests</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Test ID</th><th>Patient</th><th>Date</th><th>Lens Rec.</th></tr></thead>
+          <tbody id="rep-tests-body">
+            <tr><td colspan="4" class="text-center" style="color:var(--text2);padding:20px">No tests yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Export Data</div>
+    <div class="flex gap-8 flex-wrap">
+      <button class="btn btn-ghost" onclick="exportCSV('customers')">📥 Export Customers CSV</button>
+      <button class="btn btn-ghost" onclick="exportCSV('bills')">📥 Export Bills CSV</button>
+      <button class="btn btn-ghost" onclick="exportCSV('eyetests')">📥 Export Eye Tests CSV</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PAGE: SETTINGS ══════════ -->
+<div id="page-settings" class="page">
+  <div class="section-header"><h2>⚙️ Settings</h2></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Store Information</div>
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Store Name</label>
+          <input type="text" id="set-name" class="form-control" value="Drishtii Eyecare">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Address</label>
+          <textarea id="set-address" class="form-control" rows="2" placeholder="Full address"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="set-phone" class="form-control" value="919064000639">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="set-email" class="form-control" placeholder="email@store.com">
+        </div>
+        <div class="form-group">
+          <label>GSTIN</label>
+          <input type="text" id="set-gst" class="form-control" placeholder="GSTIN number">
+        </div>
+        <div class="form-group">
+          <label>Invoice Prefix</label>
+          <input type="text" id="set-prefix" class="form-control" value="DRK">
+        </div>
+        <div class="form-group">
+          <label>Doctor Name</label>
+          <input type="text" id="set-doctor" class="form-control" placeholder="Dr. Name">
+        </div>
+        <div class="form-group">
+          <label>Doctor Reg. No.</label>
+          <input type="text" id="set-dreg" class="form-control" placeholder="Registration number">
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Terms & Invoice Footer</div>
+      <div class="form-group">
+        <label>Terms & Conditions</label>
+        <textarea id="set-terms" class="form-control" rows="5">1. Goods once sold will not be returned
+2. Frame warranty: 1 year manufacturing defect
+3. Lens warranty: 6 months
+4. Subject to local jurisdiction</textarea>
+      </div>
+      <div class="form-group mt-8">
+        <label>Invoice Footer Message</label>
+        <input type="text" id="set-footer" class="form-control" value="Thank you for visiting Drishtii Eyecare!">
+      </div>
+      <div class="card-title mt-16">Backend Connection</div>
+      <div class="form-group">
+        <label>Apps Script URL</label>
+        <input type="text" id="set-backend" class="form-control" value="https://script.google.com/macros/s/AKfycbxNXorLwnvxMOZ4Q00wy7GT4Ztl8LLuFKt3EkZxkfMmggFPf_Y7_Ju9AYJEfSdcx0rjog/exec">
+      </div>
+      <div class="form-group">
+        <label>Connection Status</label>
+        <div id="backend-status" class="badge badge-orange">Not tested</div>
+      </div>
+      <button class="btn btn-ghost btn-sm mt-8" onclick="testBackend()">🔌 Test Connection</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #main -->
+
+<!-- ══════════ INVENTORY MODAL ══════════ -->
+<div class="modal-overlay" id="inv-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Product</div>
+      <button class="close-btn" onclick="document.getElementById('inv-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" id="inv-name" class="form-control" placeholder="Product name">
+      </div>
+      <div class="form-group">
+        <label>Brand</label>
+        <input type="text" id="inv-brand" class="form-control" placeholder="Brand">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="inv-type" class="form-control">
+          <option>Frame</option><option>Lens</option>
+          <option>Contact Lens</option><option>Accessory</option>
+          <option>Solution</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>SKU / Barcode</label>
+        <input type="text" id="inv-sku" class="form-control" placeholder="SKU">
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="inv-qty" class="form-control" value="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Reorder Level</label>
+        <input type="number" id="inv-reorder" class="form-control" value="5" min="0">
+      </div>
+      <div class="form-group">
+        <label>Cost Price (₹)</label>
+        <input type="number" id="inv-cost" class="form-control" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>MRP (₹)</label>
+        <input type="number" id="inv-mrp" class="form-control" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>HSN Code</label>
+        <input type="text" id="inv-hsn" class="form-control" value="9004">
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="saveInventoryItem()">💾 Save Product</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('inv-modal').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CUSTOMER PROFILE MODAL ══════════ -->
+<div class="modal-overlay" id="cx-modal">
+  <div class="modal" style="max-width:800px">
+    <div class="modal-header">
+      <div class="modal-title" id="cx-modal-title">Patient Profile</div>
+      <button class="close-btn" onclick="document.getElementById('cx-modal').classList.remove('open')">✕</button>
+    </div>
+    <div id="cx-modal-body"></div>
+  </div>
+</div>
+
+<!-- ══════════ PRINT PRESCRIPTION ══════════ -->
+<div id="print-rx" style="display:none">
+  <div class="print-card" style="font-family:serif;padding:20px;border:2px solid #000;max-width:700px;margin:auto">
+    <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:12px">
+      <h2 id="prx-store" style="font-size:20px;font-weight:bold">DRISHTII EYECARE</h2>
+      <p id="prx-address" style="font-size:12px">Address | Phone</p>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+      <div><strong>Patient:</strong> <span id="prx-patient">-</span></div>
+      <div><strong>Age:</strong> <span id="prx-age">-</span></div>
+      <div><strong>Date:</strong> <span id="prx-date">-</span></div>
+      <div><strong>Ref No:</strong> <span id="prx-ref">-</span></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
+      <thead>
+        <tr style="background:#000;color:#fff">
+          <th style="border:1px solid #000;padding:7px;text-align:left">Eye</th>
+          <th style="border:1px solid #000;padding:7px">SPH</th>
+          <th style="border:1px solid #000;padding:7px">CYL</th>
+          <th style="border:1px solid #000;padding:7px">AXIS</th>
+          <th style="border:1px solid #000;padding:7px">ADD</th>
+          <th style="border:1px solid #000;padding:7px">V/A (D)</th>
+          <th style="border:1px solid #000;padding:7px">V/A (N)</th>
+        </tr>
+      </thead>
+      <tbody id="prx-table-body"></tbody>
+    </table>
+    <div style="display:flex;gap:30px;margin-bottom:12px">
+      <div><strong>PD:</strong> R <span id="prx-pd-r">-</span> | L <span id="prx-pd-l">-</span> | Total <span id="prx-pd-t">-</span> mm</div>
+      <div><strong>IOP:</strong> R <span id="prx-iop-r">-</span> | L <span id="prx-iop-l">-</span> mmHg</div>
+    </div>
+    <div style="margin-bottom:8px"><strong>Recommended:</strong> <span id="prx-lens-rec">-</span></div>
+    <div style="margin-bottom:8px"><strong>Advice:</strong> <span id="prx-advice">-</span></div>
+    <div style="margin-bottom:16px"><strong>Next Review:</strong> <span id="prx-next">-</span></div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid #000;padding-top:12px">
+      <div><strong>Optometrist:</strong> <span id="prx-doctor">-</span></div>
+      <div>Signature: ___________________</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxNXorLwnvxMOZ4Q00wy7GT4Ztl8LLuFKt3EkZxkfMmggFPf_Y7_Ju9AYJEfSdcx0rjog/exec';
+const GEMINI_KEY  = 'AIzaSyBFVk5_N_lupoLFwFSbOBYLQ2LOY9oefLA';
+
+// ═══════════════════════════════════════════════════
+// STATE (localStorage backed)
+// ═══════════════════════════════════════════════════
+let state = {
+  customers: [],
+  bills: [],
+  eyetests: [],
+  inventory: [],
+  settings: {
+    name: 'Drishtii Eyecare',
+    address: '',
+    phone: '919064000639',
+    email: '',
+    gstin: '',
+    prefix: 'DRK',
+    doctor: '',
+    dreg: '',
+    terms: '1. Goods once sold will not be returned\n2. Frame warranty: 1 year\n3. Lens warranty: 6 months',
+    footer: 'Thank you for visiting Drishtii Eyecare!'
+  },
+  currentPatient: null,
+  billCounter: 1
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('drishtii_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('drishtii_state', JSON.stringify(state));
+  } catch(e) {}
+}
+
+loadState();
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  register: 'New Patient Registration',
+  eyetest: 'Eye Test / Refraction',
+  billing: 'Billing & Invoice',
+  customers: 'Customer Database',
+  orders: 'Orders Tracker',
+  inventory: 'Inventory',
+  reports: 'Reports & Analytics',
+  settings: 'Settings'
+};
+
+function showPage(name) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  // Show target page
+  const target = document.getElementById('page-' + name);
+  if (target) target.classList.add('active');
+
+  // Update sidebar
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.page === name);
+  });
+
+  // Update page title
+  document.getElementById('page-title').textContent = PAGE_TITLES[name] || name;
+
+  // Page-specific load
+  if (name === 'dashboard') refreshDashboard();
+  if (name === 'customers') renderCustomers();
+  if (name === 'reports') refreshReports();
+  if (name === 'inventory') renderInventory();
+  if (name === 'billing') {
+    document.getElementById('inv-number').textContent = generateInvoiceNo();
+    calcBill();
+  }
+  if (name === 'eyetest') {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 6);
+    document.getElementById('et-next-review').value = d.toISOString().split('T')[0];
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// LIVE CLOCK
+// ═══════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-time').textContent =
+    now.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}) +
+    ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// ═══════════════════════════════════════════════════
+// BACKEND API
+// ═══════════════════════════════════════════════════
+async function apiPost(action, data) {
+  try {
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({action, ...data})
+    });
+    return await res.json();
+  } catch(e) {
+    return {status:'offline', message: e.toString()};
+  }
+}
+
+async function apiGet(action, params={}) {
+  try {
+    const q = new URLSearchParams({action, ...params});
+    const res = await fetch(BACKEND_URL + '?' + q);
+    return await res.json();
+  } catch(e) {
+    return {status:'offline'};
+  }
+}
+
+async function testBackend() {
+  const el = document.getElementById('backend-status');
+  el.textContent = 'Testing...';
+  el.className = 'badge badge-orange';
+  const r = await apiGet('getDailyReport');
+  if (r.status === 'ok' || r.revenue !== undefined) {
+    el.textContent = '✅ Connected';
+    el.className = 'badge badge-green';
+    showToast('Backend connected!');
+  } else {
+    el.textContent = '❌ Failed';
+    el.className = 'badge badge-red';
+    showToast('Backend connection failed', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// PATIENT REGISTRATION
+// ═══════════════════════════════════════════════════
+function generatePatientID() {
+  const d = new Date();
+  const dateStr = d.getFullYear().toString() +
+    String(d.getMonth()+1).padStart(2,'0') +
+    String(d.getDate()).padStart(2,'0');
+  const n = String(state.customers.length + 1).padStart(4,'0');
+  return `OPT-${dateStr}-${n}`;
+}
+
+function getMedHistory() {
+  return [...document.querySelectorAll('.med-history:checked')]
+    .map(c => c.value).join(', ');
+}
+
+async function savePatient() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  if (!name) { showToast('Please enter patient name', 'error'); return; }
+  if (!phone || phone.length !== 10) { showToast('Please enter valid 10-digit phone', 'error'); return; }
+
+  const patient = {
+    id:         generatePatientID(),
+    name,
+    phone,
+    age:        document.getElementById('reg-age').value,
+    gender:     document.getElementById('reg-gender').value,
+    dob:        document.getElementById('reg-dob').value,
+    email:      document.getElementById('reg-email').value,
+    occ:        document.getElementById('reg-occ').value,
+    visitType:  document.getElementById('reg-visit').value,
+    complaint:  document.getElementById('reg-complaint').value,
+    ref:        document.getElementById('reg-ref').value,
+    source:     document.getElementById('reg-source').value,
+    address:    document.getElementById('reg-address').value,
+    medHistory: getMedHistory(),
+    registeredDate: new Date().toLocaleDateString('en-IN'),
+    totalSpend: 0,
+    loyaltyPoints: 0
+  };
+
+  state.customers.push(patient);
+  state.currentPatient = patient;
+  saveState();
+
+  // POST to backend
+  const r = await apiPost('saveCustomer', {
+    name: patient.name, phone: patient.phone,
+    email: patient.email, dob: patient.dob,
+    address: patient.address, source: patient.source,
+    notes: patient.medHistory, storeId: 'DRISHTI-001'
+  });
+
+  showToast(`Patient saved! ID: ${patient.id}`);
+  clearRegForm();
+  renderCustomers();
+  return patient;
+}
+
+async function saveAndGoToEyeTest() {
+  const patient = await savePatient();
+  if (patient) {
+    prefillEyeTest(patient);
+    showPage('eyetest');
+  }
+}
+
+function clearRegForm() {
+  ['reg-name','reg-phone','reg-age','reg-email','reg-occ','reg-ref','reg-address']
+    .forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('.med-history').forEach(c => c.checked = false);
+}
+
+// ═══════════════════════════════════════════════════
+// PATIENT SEARCH (for eye test & billing)
+// ═══════════════════════════════════════════════════
+function searchPatientForEyeTest() {
+  const q = document.getElementById('et-search').value.toLowerCase();
+  if (q.length < 2) { document.getElementById('et-patient-card').style.display='none'; return; }
+  const found = state.customers.find(c =>
+    c.phone.includes(q) || c.name.toLowerCase().includes(q));
+  if (found) {
+    document.getElementById('et-patient-card').style.display = 'block';
+    document.getElementById('et-pt-name').textContent = found.name;
+    document.getElementById('et-pt-info').textContent = `${found.phone} | Age: ${found.age||'-'} | ${found.complaint||''}`;
+    document.getElementById('et-pt-id').textContent = found.id;
+    state.currentPatient = found;
+  } else {
+    document.getElementById('et-patient-card').style.display = 'none';
+  }
+}
+
+function searchPatientForBilling() {
+  const q = document.getElementById('bill-search').value.toLowerCase();
+  if (q.length < 2) { document.getElementById('bill-patient-card').style.display='none'; return; }
+  const found = state.customers.find(c =>
+    c.phone.includes(q) || c.name.toLowerCase().includes(q));
+  if (found) {
+    document.getElementById('bill-patient-card').style.display = 'block';
+    document.getElementById('bill-pt-avatar').textContent = found.name.charAt(0).toUpperCase();
+    document.getElementById('bill-pt-name').textContent = found.name;
+    document.getElementById('bill-pt-info').textContent = `${found.phone} | ID: ${found.id}`;
+    document.getElementById('bill-pt-points').textContent = found.loyaltyPoints || 0;
+    state.currentPatient = found;
+  } else {
+    document.getElementById('bill-patient-card').style.display = 'none';
+  }
+}
+
+function prefillEyeTest(patient) {
+  document.getElementById('et-search').value = patient.phone;
+  document.getElementById('et-patient-card').style.display = 'block';
+  document.getElementById('et-pt-name').textContent = patient.name;
+  document.getElementById('et-pt-info').textContent = `${patient.phone} | Age: ${patient.age||'-'}`;
+  document.getElementById('et-pt-id').textContent = patient.id;
+  state.currentPatient = patient;
+}
+
+// ═══════════════════════════════════════════════════
+// EYE TEST
+// ═══════════════════════════════════════════════════
+function showRxTab(tab, btn) {
+  document.getElementById('rx-subjective').style.display = tab === 'subjective' ? 'block' : 'none';
+  document.getElementById('rx-final').style.display = tab === 'final' ? 'block' : 'none';
+  document.querySelectorAll('.section-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getRxData(prefix) {
+  return {
+    re_sph:  document.getElementById(`${prefix}-re-sph`)?.value || '',
+    re_cyl:  document.getElementById(`${prefix}-re-cyl`)?.value || '',
+    re_axis: document.getElementById(`${prefix}-re-axis`)?.value || '',
+    re_add:  document.getElementById(`${prefix}-re-add`)?.value || '',
+    re_vad:  document.getElementById(`${prefix}-re-vad`)?.value || '',
+    re_van:  document.getElementById(`${prefix}-re-van`)?.value || '',
+    le_sph:  document.getElementById(`${prefix}-le-sph`)?.value || '',
+    le_cyl:  document.getElementById(`${prefix}-le-cyl`)?.value || '',
+    le_axis: document.getElementById(`${prefix}-le-axis`)?.value || '',
+    le_add:  document.getElementById(`${prefix}-le-add`)?.value || '',
+    le_vad:  document.getElementById(`${prefix}-le-vad`)?.value || '',
+    le_van:  document.getElementById(`${prefix}-le-van`)?.value || '',
+  };
+}
+
+async function saveEyeTest() {
+  if (!state.currentPatient) { showToast('Please search and select a patient first', 'error'); return; }
+  const sub = getRxData('sub');
+  const fin = getRxData('fin');
+  const testId = 'TEST-' + Date.now();
+  const test = {
+    testId,
+    customerId: state.currentPatient.id,
+    customerName: state.currentPatient.name,
+    phone: state.currentPatient.phone,
+    date: new Date().toLocaleDateString('en-IN'),
+    doctor: document.getElementById('et-doctor').value,
+    ...fin,
+    pd_r: document.getElementById('et-pd-r').value,
+    pd_l: document.getElementById('et-pd-l').value,
+    pd_total: document.getElementById('et-pd-total').value,
+    iop_r: document.getElementById('et-iop-r').value,
+    iop_l: document.getElementById('et-iop-l').value,
+    lensRec: document.getElementById('et-lens-rec').value,
+    advice: document.getElementById('et-advice').value,
+    nextReview: document.getElementById('et-next-review').value,
+    slitlamp: document.getElementById('et-slitlamp').value
+  };
+  state.eyetests.push(test);
+  saveState();
+
+  await apiPost('saveEyeTest', {
+    customerId: test.customerId,
+    phone: test.phone,
+    doctor: test.doctor,
+    re_sph: test.re_sph, re_cyl: test.re_cyl, re_axis: test.re_axis, re_add: test.re_add,
+    le_sph: test.le_sph, le_cyl: test.le_cyl, le_axis: test.le_axis, le_add: test.le_add,
+    pd_re: test.pd_r, pd_le: test.pd_l,
+    va_re: test.re_vad, va_le: test.le_vad,
+    recommendations: test.lensRec,
+    nextReviewDate: test.nextReview,
+    storeId: 'DRISHTI-001'
+  });
+
+  showToast(`Eye test saved! ID: ${testId}`);
+  return test;
+}
+
+async function saveEyeTestAndBill() {
+  await saveEyeTest();
+  // Pre-fill lens data in billing
+  const fin = getRxData('fin');
+  document.getElementById('lens-od-sph').value = fin.re_sph;
+  document.getElementById('lens-od-cyl').value = fin.re_cyl;
+  document.getElementById('lens-od-axis').value = fin.re_axis;
+  document.getElementById('lens-os-sph').value = fin.le_sph;
+  document.getElementById('lens-os-cyl').value = fin.le_cyl;
+  document.getElementById('lens-os-axis').value = fin.le_axis;
+  document.getElementById('lens-add').value = fin.re_add;
+  if (state.currentPatient) {
+    document.getElementById('bill-search').value = state.currentPatient.phone;
+    searchPatientForBilling();
+  }
+  showPage('billing');
+}
+
+function printPrescription() {
+  const p = state.currentPatient;
+  const fin = getRxData('fin');
+  document.getElementById('prx-store').textContent = state.settings.name;
+  document.getElementById('prx-address').textContent = state.settings.address + ' | Ph: ' + state.settings.phone;
+  document.getElementById('prx-patient').textContent = p ? p.name : '-';
+  document.getElementById('prx-age').textContent = p ? (p.age || '-') : '-';
+  document.getElementById('prx-date').textContent = new Date().toLocaleDateString('en-IN');
+  document.getElementById('prx-ref').textContent = 'TEST-' + Date.now();
+  document.getElementById('prx-pd-r').textContent = document.getElementById('et-pd-r').value || '-';
+  document.getElementById('prx-pd-l').textContent = document.getElementById('et-pd-l').value || '-';
+  document.getElementById('prx-pd-t').textContent = document.getElementById('et-pd-total').value || '-';
+  document.getElementById('prx-iop-r').textContent = document.getElementById('et-iop-r').value || '-';
+  document.getElementById('prx-iop-l').textContent = document.getElementById('et-iop-l').value || '-';
+  document.getElementById('prx-lens-rec').textContent = document.getElementById('et-lens-rec').value;
+  document.getElementById('prx-advice').textContent = document.getElementById('et-advice').value || '-';
+  document.getElementById('prx-next').textContent = document.getElementById('et-next-review').value || '-';
+  document.getElementById('prx-doctor').textContent = document.getElementById('et-doctor').value || state.settings.doctor || '-';
+
+  const tbody = document.getElementById('prx-table-body');
+  tbody.innerHTML = `
+    <tr>
+      <td style="border:1px solid #000;padding:7px;font-weight:bold">OD (Right)</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.re_sph||'0.00'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.re_cyl||'0.00'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.re_axis||'--'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.re_add||'--'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.re_vad||'6/6'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.re_van||'N6'}</td>
+    </tr>
+    <tr>
+      <td style="border:1px solid #000;padding:7px;font-weight:bold">OS (Left)</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.le_sph||'0.00'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.le_cyl||'0.00'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.le_axis||'--'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.le_add||'--'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.le_vad||'6/6'}</td>
+      <td style="border:1px solid #000;padding:7px;text-align:center">${fin.le_van||'N6'}</td>
+    </tr>`;
+
+  const printEl = document.getElementById('print-rx');
+  printEl.style.display = 'block';
+  window.print();
+  printEl.style.display = 'none';
+}
+
+function whatsappPrescription() {
+  const p = state.currentPatient;
+  if (!p) { showToast('No patient selected', 'error'); return; }
+  const fin = getRxData('fin');
+  const msg = `Dear ${p.name}, your prescription from ${state.settings.name}:
+
+Right Eye (OD): SPH ${fin.re_sph||'0'} CYL ${fin.re_cyl||'0'} AXIS ${fin.re_axis||'--'} ADD ${fin.re_add||'--'}
+Left Eye (OS):  SPH ${fin.le_sph||'0'} CYL ${fin.le_cyl||'0'} AXIS ${fin.le_axis||'--'} ADD ${fin.le_add||'--'}
+PD: ${document.getElementById('et-pd-total').value||'--'} mm
+
+Recommended: ${document.getElementById('et-lens-rec').value}
+Next Review: ${document.getElementById('et-next-review').value||'6 months'}
+
+For queries: ${state.settings.phone}
+- ${state.settings.name}`;
+  window.open(`https://wa.me/91${p.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ═══════════════════════════════════════════════════
+// BILLING
+// ═══════════════════════════════════════════════════
+let extraItems = [];
+
+function generateInvoiceNo() {
+  const y = new Date().getFullYear();
+  const n = String(state.billCounter).padStart(4,'0');
+  return `${state.settings.prefix}-${y}-${n}`;
+}
+
+function addExtraItem() {
+  const id = Date.now();
+  extraItems.push({id, desc:'', cat:'Accessories', qty:1, rate:0});
+  renderExtraItems();
+}
+
+function renderExtraItems() {
+  const tbody = document.getElementById('extra-items-body');
+  tbody.innerHTML = extraItems.map((item, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><input type="text" class="rx-input" style="width:160px" value="${item.desc}"
+           oninput="extraItems[${i}].desc=this.value"></td>
+      <td><select class="rx-input" style="width:120px" onchange="extraItems[${i}].cat=this.value">
+        <option>Frame</option><option>Lens</option><option>Contact Lens</option>
+        <option ${item.cat==='Accessories'?'selected':''}>Accessories</option>
+        <option>Eye Test</option><option>Other</option>
+      </select></td>
+      <td><input type="number" class="rx-input" style="width:55px" value="${item.qty}"
+           oninput="extraItems[${i}].qty=+this.value;calcBill()"></td>
+      <td><input type="number" class="rx-input" style="width:80px" value="${item.rate}"
+           oninput="extraItems[${i}].rate=+this.value;calcBill()"></td>
+      <td>₹${((item.qty||1)*(item.rate||0)).toFixed(2)}</td>
+      <td><button class="del-btn" onclick="extraItems.splice(${i},1);renderExtraItems();calcBill()">✕</button></td>
+    </tr>`).join('');
+  calcBill();
+}
+
+function calcBill() {
+  const frameQty   = +(document.getElementById('frame-qty')?.value||0);
+  const framePrice = +(document.getElementById('frame-price')?.value||0);
+  const lensPriceV = +(document.getElementById('lens-price')?.value||0);
+
+  const frameAmt   = frameQty * framePrice;
+  const lensAmt    = lensPriceV;
+  const otherAmt   = extraItems.reduce((s,i) => s + (i.qty*i.rate), 0);
+
+  const subTotal   = frameAmt + lensAmt + otherAmt;
+  const discount   = +(document.getElementById('bill-discount')?.value||0);
+  const taxable    = Math.max(0, subTotal - discount);
+
+  // Service items GST 18%, products 12%
+  const serviceAmt = extraItems.filter(i => i.cat === 'Eye Test' || i.cat === 'Other')
+                                .reduce((s,i) => s + i.qty*i.rate, 0);
+  const productAmt = taxable - serviceAmt;
+
+  const cgst6  = +(productAmt * 0.06).toFixed(2);
+  const sgst6  = +(productAmt * 0.06).toFixed(2);
+  const cgst9  = +(serviceAmt * 0.09).toFixed(2);
+  const sgst9  = +(serviceAmt * 0.09).toFixed(2);
+  const totalGst = cgst6 + sgst6 + cgst9 + sgst9;
+  const grand  = Math.round(taxable + totalGst);
+
+  document.getElementById('ps-frame').textContent   = '₹' + frameAmt.toFixed(2);
+  document.getElementById('ps-lens').textContent    = '₹' + lensAmt.toFixed(2);
+  document.getElementById('ps-other').textContent   = '₹' + otherAmt.toFixed(2);
+  document.getElementById('ps-sub').textContent     = '₹' + subTotal.toFixed(2);
+  document.getElementById('ps-disc').textContent    = '-₹' + discount.toFixed(2);
+  document.getElementById('ps-taxable').textContent = '₹' + taxable.toFixed(2);
+  document.getElementById('ps-cgst6').textContent   = '₹' + cgst6.toFixed(2);
+  document.getElementById('ps-sgst6').textContent   = '₹' + sgst6.toFixed(2);
+  document.getElementById('ps-cgst9').textContent   = '₹' + cgst9.toFixed(2);
+  document.getElementById('ps-sgst9').textContent   = '₹' + sgst9.toFixed(2);
+  document.getElementById('ps-grand').textContent   = '₹' + grand;
+
+  calcPayment();
+  return {frameAmt, lensAmt, otherAmt, subTotal, discount, taxable, cgst6, sgst6, cgst9, sgst9, totalGst, grand};
+}
+
+function calcPayment() {
+  const cash = +(document.getElementById('pay-cash')?.value||0);
+  const upi  = +(document.getElementById('pay-upi')?.value||0);
+  const card = +(document.getElementById('pay-card')?.value||0);
+  const paid = cash + upi + card;
+
+  const grandText = document.getElementById('ps-grand').textContent;
+  const grand = +grandText.replace('₹','') || 0;
+  const balance = grand - paid;
+
+  document.getElementById('total-paid-disp').textContent = '₹' + paid;
+  document.getElementById('balance-disp').textContent = '₹' + Math.max(0, balance);
+
+  const badge = document.getElementById('pay-status-badge');
+  if (balance <= 0 && grand > 0) {
+    badge.textContent = 'PAID'; badge.className = 'badge badge-green';
+  } else if (paid > 0 && balance > 0) {
+    badge.textContent = 'PARTIAL'; badge.className = 'badge badge-orange';
+  } else {
+    badge.textContent = 'PENDING'; badge.className = 'badge badge-red';
+  }
+}
+
+async function saveBill() {
+  const totals = calcBill();
+  const paid = +(document.getElementById('pay-cash').value||0) +
+               +(document.getElementById('pay-upi').value||0) +
+               +(document.getElementById('pay-card').value||0);
+  const invNo = generateInvoiceNo();
+  const payMode = document.getElementById('pay-cash').value > 0 ? 'CASH' :
+                  document.getElementById('pay-upi').value > 0 ? 'UPI' : 'CARD';
+
+  const bill = {
+    invoiceNo: invNo,
+    date: new Date().toLocaleDateString('en-IN'),
+    customerId: state.currentPatient?.id || '',
+    customerName: state.currentPatient?.name || 'Walk-in',
+    phone: state.currentPatient?.phone || '',
+    frameDesc: `${document.getElementById('frame-brand').value} ${document.getElementById('frame-model').value}`.trim(),
+    lensDesc: `${document.getElementById('lens-type').value} ${document.getElementById('lens-brand').value} ${document.getElementById('lens-index').value}`.trim(),
+    frameAmt: totals.frameAmt,
+    lensAmt: totals.lensAmt,
+    otherAmt: totals.otherAmt,
+    subTotal: totals.subTotal,
+    discount: totals.discount,
+    gstAmt: totals.totalGst,
+    total: totals.grand,
+    paymentMode: payMode,
+    paid,
+    balance: totals.grand - paid,
+    labName: document.getElementById('lens-lab').value,
+    labEta: document.getElementById('lens-eta').value
+  };
+
+  state.bills.push(bill);
+  state.billCounter++;
+
+  // Update customer spend
+  if (state.currentPatient) {
+    const cx = state.customers.find(c => c.id === state.currentPatient.id);
+    if (cx) {
+      cx.totalSpend = (cx.totalSpend || 0) + totals.grand;
+      cx.loyaltyPoints = (cx.loyaltyPoints || 0) + Math.floor(totals.grand / 100);
+    }
+  }
+  saveState();
+
+  // Add to orders if lab is set
+  if (bill.labName) {
+    state.orders = state.orders || [];
+    state.orders.push({
+      orderId: 'ORD-' + Date.now(),
+      invoiceNo: invNo,
+      customerName: bill.customerName,
+      phone: bill.phone,
+      lensDesc: bill.lensDesc,
+      lab: bill.labName,
+      eta: bill.labEta,
+      status: 'placed',
+      orderDate: new Date().toLocaleDateString('en-IN')
+    });
+    saveState();
+  }
+
+  await apiPost('saveBill', {
+    customerId: bill.customerId,
+    phone: bill.phone,
+    items: [
+      {name:'Frame',amt:bill.frameAmt},
+      {name:'Lens',amt:bill.lensAmt}
+    ],
+    subtotal: bill.subTotal,
+    gstAmount: bill.gstAmt,
+    discount: bill.discount,
+    total: bill.total,
+    paymentMode: bill.paymentMode,
+    paid: bill.paid,
+    balance: bill.balance,
+    storeId: 'DRISHTI-001'
+  });
+
+  showToast(`Bill saved! Invoice: ${invNo}`);
+  refreshDashboard();
+}
+
+function printInvoice() {
+  const totals = calcBill();
+  const p = state.currentPatient;
+  const invNo = document.getElementById('inv-number').textContent;
+  const now = new Date();
+
+  const html = `
+    <div style="font-family:serif;max-width:700px;margin:0 auto;padding:20px;border:2px solid #000">
+      <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:12px">
+        <h2 style="font-size:22px;font-weight:bold;margin:0">${state.settings.name}</h2>
+        <p style="margin:4px 0;font-size:12px">${state.settings.address}</p>
+        <p style="margin:4px 0;font-size:12px">GSTIN: ${state.settings.gstin||'N/A'} | Ph: ${state.settings.phone}</p>
+        <p style="margin:6px 0;font-size:16px;font-weight:bold">TAX INVOICE</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px">
+        <div><strong>Invoice No:</strong> ${invNo}<br><strong>Date:</strong> ${now.toLocaleDateString('en-IN')}<br><strong>Time:</strong> ${now.toLocaleTimeString('en-IN')}</div>
+        <div><strong>Bill To:</strong><br>${p?.name||'Walk-in'}<br>${p?.phone||''}<br>${p?.address||''}</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px">
+        <thead>
+          <tr style="background:#000;color:#fff">
+            <th style="border:1px solid #000;padding:7px">#</th>
+            <th style="border:1px solid #000;padding:7px;text-align:left">Description</th>
+            <th style="border:1px solid #000;padding:7px">HSN</th>
+            <th style="border:1px solid #000;padding:7px">Qty</th>
+            <th style="border:1px solid #000;padding:7px">Rate</th>
+            <th style="border:1px solid #000;padding:7px">Disc</th>
+            <th style="border:1px solid #000;padding:7px">Taxable</th>
+            <th style="border:1px solid #000;padding:7px">GST%</th>
+            <th style="border:1px solid #000;padding:7px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${document.getElementById('frame-price').value > 0 ? `
+          <tr>
+            <td style="border:1px solid #000;padding:6px;text-align:center">1</td>
+            <td style="border:1px solid #000;padding:6px">${document.getElementById('frame-brand').value} ${document.getElementById('frame-model').value}<br><small>Type: ${document.getElementById('frame-type').value} | Color: ${document.getElementById('frame-color').value}</small></td>
+            <td style="border:1px solid #000;padding:6px;text-align:center">9004</td>
+            <td style="border:1px solid #000;padding:6px;text-align:center">${document.getElementById('frame-qty').value}</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">₹${document.getElementById('frame-price').value}</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">-</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">₹${totals.frameAmt.toFixed(2)}</td>
+            <td style="border:1px solid #000;padding:6px;text-align:center">12%</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">₹${(totals.frameAmt*1.12).toFixed(2)}</td>
+          </tr>` : ''}
+          ${document.getElementById('lens-price').value > 0 ? `
+          <tr>
+            <td style="border:1px solid #000;padding:6px;text-align:center">2</td>
+            <td style="border:1px solid #000;padding:6px">${document.getElementById('lens-type').value} - ${document.getElementById('lens-brand').value} ${document.getElementById('lens-index').value} ${document.getElementById('lens-coating').value}<br>
+            <small>OD: ${document.getElementById('lens-od-sph').value||'-'} / ${document.getElementById('lens-od-cyl').value||'-'} x ${document.getElementById('lens-od-axis').value||'-'}</small><br>
+            <small>OS: ${document.getElementById('lens-os-sph').value||'-'} / ${document.getElementById('lens-os-cyl').value||'-'} x ${document.getElementById('lens-os-axis').value||'-'}</small></td>
+            <td style="border:1px solid #000;padding:6px;text-align:center">9001</td>
+            <td style="border:1px solid #000;padding:6px;text-align:center">1</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">₹${document.getElementById('lens-price').value}</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">-</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">₹${totals.lensAmt.toFixed(2)}</td>
+            <td style="border:1px solid #000;padding:6px;text-align:center">12%</td>
+            <td style="border:1px solid #000;padding:6px;text-align:right">₹${(totals.lensAmt*1.12).toFixed(2)}</td>
+          </tr>` : ''}
+        </tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <table style="font-size:13px;border-collapse:collapse;min-width:280px">
+          <tr><td style="padding:4px 8px">Sub Total:</td><td style="padding:4px 8px;text-align:right">₹${totals.subTotal.toFixed(2)}</td></tr>
+          <tr><td style="padding:4px 8px">Discount:</td><td style="padding:4px 8px;text-align:right">-₹${totals.discount.toFixed(2)}</td></tr>
+          <tr><td style="padding:4px 8px">CGST @6%:</td><td style="padding:4px 8px;text-align:right">₹${totals.cgst6.toFixed(2)}</td></tr>
+          <tr><td style="padding:4px 8px">SGST @6%:</td><td style="padding:4px 8px;text-align:right">₹${totals.sgst6.toFixed(2)}</td></tr>
+          <tr style="font-weight:bold;font-size:15px;border-top:2px solid #000">
+            <td style="padding:6px 8px">GRAND TOTAL:</td>
+            <td style="padding:6px 8px;text-align:right">₹${totals.grand}</td>
+          </tr>
+          <tr><td style="padding:4px 8px;font-size:12px" colspan="2"><em>${amountInWords(totals.grand)}</em></td></tr>
+        </table>
+      </div>
+      <div style="font-size:12px;margin-bottom:10px">
+        <strong>Payment:</strong> Cash ₹${document.getElementById('pay-cash').value||0} + UPI ₹${document.getElementById('pay-upi').value||0} + Card ₹${document.getElementById('pay-card').value||0}<br>
+        ${document.getElementById('lens-lab').value ? `<strong>Lens ordered from:</strong> ${document.getElementById('lens-lab').value} | Expected: ${document.getElementById('lens-eta').value||'TBD'}` : ''}
+      </div>
+      <div style="font-size:11px;border-top:1px solid #000;padding-top:10px;margin-bottom:10px">${state.settings.terms.replace(/\n/g,'<br>')}</div>
+      <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #000">
+        <div style="font-size:12px">${state.settings.footer}</div>
+        <div style="text-align:center;font-size:12px">Authorized Signature<br><br>________________</div>
+      </div>
+    </div>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(`<html><head><title>Invoice ${invNo}</title>
+    <style>@media print{body{margin:0}}</style></head><body>${html}
+    <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+function whatsappBill() {
+  const p = state.currentPatient;
+  const totals = calcBill();
+  const invNo = document.getElementById('inv-number').textContent;
+  const paid = +(document.getElementById('pay-cash').value||0) +
+               +(document.getElementById('pay-upi').value||0) +
+               +(document.getElementById('pay-card').value||0);
+  const bal = totals.grand - paid;
+  const items = [];
+  if (document.getElementById('frame-brand').value) items.push(`Frame: ${document.getElementById('frame-brand').value}`);
+  if (document.getElementById('lens-type').value) items.push(`Lens: ${document.getElementById('lens-type').value} ${document.getElementById('lens-brand').value}`);
+
+  const msg = `Dear ${p?.name||'Customer'}, your bill from ${state.settings.name}:
+
+Invoice: ${invNo}
+Items: ${items.join(', ')||'Various'}
+Grand Total: ₹${totals.grand}
+Paid: ₹${paid}
+Balance: ₹${Math.max(0,bal)}
+${document.getElementById('lens-lab').value ? `\nLens ordered. Expected: ${document.getElementById('lens-eta').value||'TBD'}` : ''}
+
+Thank you! - ${state.settings.name}`;
+
+  const phone = p?.phone || '';
+  if (phone) {
+    window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  } else {
+    showToast('No patient phone number', 'error');
+  }
+}
+
+function clearBillForm() {
+  ['frame-brand','frame-model','frame-color','frame-size',
+   'lens-od-sph','lens-od-cyl','lens-od-axis','lens-os-sph','lens-os-cyl','lens-os-axis',
+   'lens-add','lens-lab','lens-eta','lens-mrp','lens-price',
+   'frame-mrp','frame-price','pay-cash','pay-upi','pay-card','pay-ref','bill-discount']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('frame-qty').value = 1;
+  extraItems = [];
+  renderExtraItems();
+  calcBill();
+  document.getElementById('bill-patient-card').style.display = 'none';
+  document.getElementById('bill-search').value = '';
+  document.getElementById('inv-number').textContent = generateInvoiceNo();
+}
+
+// ═══════════════════════════════════════════════════
+// CUSTOMERS
+// ═══════════════════════════════════════════════════
+function renderCustomers() {
+  const q = (document.getElementById('cx-search')?.value||'').toLowerCase();
+  const list = q
+    ? state.customers.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q))
+    : state.customers;
+
+  const grid = document.getElementById('cx-grid');
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text2);padding:40px">
+      ${q ? 'No results for "'+q+'"' : 'No patients yet. <a href="#" onclick="showPage(\'register\')" style="color:var(--cyan)">Register first →</a>'}</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(cx => {
+    const seg = getSegment(cx);
+    return `<div class="cx-card" onclick="openCustomerProfile('${cx.id}')">
+      <div class="cx-avatar">${cx.name.charAt(0).toUpperCase()}</div>
+      <div class="cx-name">${cx.name}</div>
+      <div class="cx-phone">📱 ${cx.phone}</div>
+      <div style="margin-top:6px">${seg.badge}</div>
+      <div class="cx-meta">
+        <div class="cx-stat"><div class="cx-stat-val">₹${cx.totalSpend||0}</div><div class="cx-stat-lbl">Spent</div></div>
+        <div class="cx-stat"><div class="cx-stat-val">${cx.loyaltyPoints||0}</div><div class="cx-stat-lbl">Points</div></div>
+        <div class="cx-stat"><div class="cx-stat-val">${cx.registeredDate||'-'}</div><div class="cx-stat-lbl">Joined</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getSegment(cx) {
+  const spend = cx.totalSpend || 0;
+  if (spend >= 15000) return {label:'VIP', badge:'<span class="badge badge-gold">🏆 VIP</span>'};
+  const d = new Date(cx.registeredDate);
+  const days = (Date.now() - d) / (1000*60*60*24);
+  if (days <= 30) return {label:'New', badge:'<span class="badge badge-cyan">🆕 New</span>'};
+  if (spend > 0) return {label:'Active', badge:'<span class="badge badge-green">✅ Active</span>'};
+  return {label:'At Risk', badge:'<span class="badge badge-orange">⚠️ At Risk</span>'};
+}
+
+function openCustomerProfile(id) {
+  const cx = state.customers.find(c => c.id === id);
+  if (!cx) return;
+  const tests = state.eyetests.filter(t => t.customerId === id);
+  const bills = state.bills.filter(b => b.customerId === id);
+  const seg = getSegment(cx);
+
+  document.getElementById('cx-modal-title').textContent = cx.name + ' — Patient Profile';
+  document.getElementById('cx-modal-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div class="cx-avatar" style="width:56px;height:56px;font-size:22px">${cx.name.charAt(0)}</div>
+      <div>
+        <div style="font-size:18px;font-weight:800;color:var(--navy)">${cx.name}</div>
+        <div style="color:var(--text2);font-size:13px">📱 ${cx.phone} | 🎂 ${cx.dob||'N/A'} | ${cx.gender||''}</div>
+        <div style="margin-top:4px">${seg.badge} <span class="badge badge-gold">⭐ ${cx.loyaltyPoints||0} pts</span></div>
+      </div>
+    </div>
+    <div class="three-col" style="margin-bottom:16px">
+      <div class="stat-card green" style="padding:12px"><div class="stat-label">Total Spent</div><div class="stat-value" style="font-size:20px">₹${cx.totalSpend||0}</div></div>
+      <div class="stat-card" style="padding:12px"><div class="stat-label">Eye Tests</div><div class="stat-value" style="font-size:20px">${tests.length}</div></div>
+      <div class="stat-card" style="padding:12px"><div class="stat-label">Bills</div><div class="stat-value" style="font-size:20px">${bills.length}</div></div>
+    </div>
+    ${tests.length ? `
+    <div class="card-title" style="margin-bottom:8px">Prescription History</div>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table><thead><tr><th>Date</th><th>OD SPH</th><th>OS SPH</th><th>Lens Rec</th><th>Doctor</th></tr></thead>
+      <tbody>${tests.map(t=>`<tr><td>${t.date}</td><td>${t.re_sph||'-'}</td><td>${t.le_sph||'-'}</td><td>${t.lensRec||'-'}</td><td>${t.doctor||'-'}</td></tr>`).join('')}</tbody>
+      </table></div>` : ''}
+    ${bills.length ? `
+    <div class="card-title" style="margin-bottom:8px">Billing History</div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Paid</th></tr></thead>
+      <tbody>${bills.map(b=>`<tr><td>${b.invoiceNo}</td><td>${b.date}</td><td>₹${b.total}</td><td>₹${b.paid}</td></tr>`).join('')}</tbody>
+      </table></div>` : ''}
+    <div class="btn-group">
+      <button class="btn btn-secondary btn-sm" onclick="prefillEyeTest(state.customers.find(c=>c.id==='${id}'));showPage('eyetest');document.getElementById('cx-modal').classList.remove('open')">👁️ New Eye Test</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('bill-search').value='${cx.phone}';searchPatientForBilling();showPage('billing');document.getElementById('cx-modal').classList.remove('open')">🧾 New Bill</button>
+      <button class="btn btn-ghost btn-sm" onclick="window.open('https://wa.me/91${cx.phone}','_blank')">📱 WhatsApp</button>
+    </div>`;
+
+  document.getElementById('cx-modal').classList.add('open');
+}
+
+// ═══════════════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════════════
+function saveInventoryItem() {
+  const name = document.getElementById('inv-name').value.trim();
+  if (!name) { showToast('Enter product name', 'error'); return; }
+  const item = {
+    id: 'PROD-' + Date.now(),
+    name,
+    brand: document.getElementById('inv-brand').value,
+    type: document.getElementById('inv-type').value,
+    sku: document.getElementById('inv-sku').value,
+    qty: +document.getElementById('inv-qty').value,
+    reorder: +document.getElementById('inv-reorder').value,
+    cost: +document.getElementById('inv-cost').value,
+    mrp: +document.getElementById('inv-mrp').value,
+    hsn: document.getElementById('inv-hsn').value
+  };
+  state.inventory.push(item);
+  saveState();
+  document.getElementById('inv-modal').classList.remove('open');
+  renderInventory();
+  showToast(`Product added: ${name}`);
+  apiPost('saveInventory', item);
+}
+
+function renderInventory() {
+  const tbody = document.getElementById('inv-body');
+  if (!state.inventory.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center" style="color:var(--text2);padding:20px">No products yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.inventory.map((item,i) => {
+    const color = item.qty === 0 ? 'var(--danger)' : item.qty <= item.reorder ? 'var(--warning)' : 'var(--success)';
+    const status = item.qty === 0 ? '<span class="badge badge-red">Out of Stock</span>'
+                 : item.qty <= item.reorder ? '<span class="badge badge-orange">Low Stock</span>'
+                 : '<span class="badge badge-green">In Stock</span>';
+    return `<tr style="border-left:3px solid ${color}">
+      <td>${item.name}</td><td>${item.brand||'-'}</td><td>${item.type}</td>
+      <td><input type="number" value="${item.qty}" min="0" style="width:60px;padding:4px;border:1px solid var(--border);border-radius:6px"
+           onchange="state.inventory[${i}].qty=+this.value;saveState();renderInventory()"></td>
+      <td>₹${item.mrp}</td><td>${item.reorder}</td><td>${status}</td>
+      <td><button class="del-btn" onclick="if(confirm('Delete?')){state.inventory.splice(${i},1);saveState();renderInventory()}">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function refreshDashboard() {
+  const today = new Date().toLocaleDateString('en-IN');
+  const todayBills = state.bills.filter(b => b.date === today);
+  const todayRev = todayBills.reduce((s,b) => s + b.total, 0);
+  const todayTests = state.eyetests.filter(t => t.date === today);
+  const pendingOrders = (state.orders||[]).filter(o => o.status !== 'delivered').length;
+  const lowStock = state.inventory.filter(i => i.qty <= i.reorder).length;
+
+  document.getElementById('dash-revenue').textContent = '₹' + todayRev;
+  document.getElementById('dash-patients').textContent = todayBills.length;
+  document.getElementById('dash-orders').textContent = pendingOrders;
+  document.getElementById('dash-total-cx').textContent = state.customers.length;
+  document.getElementById('dash-lowstock').textContent = lowStock;
+  document.getElementById('dash-tests').textContent = todayTests.length;
+
+  const tbody = document.getElementById('dash-bills-body');
+  if (!state.bills.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center" style="color:var(--text2);padding:20px">No bills yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.bills.slice(-10).reverse().map(b => `
+    <tr>
+      <td>${b.invoiceNo}</td>
+      <td>${b.customerName}</td>
+      <td style="font-weight:700">₹${b.total}</td>
+      <td><span class="badge ${b.balance <= 0 ? 'badge-green' : 'badge-orange'}">${b.balance <= 0 ? 'PAID' : 'PARTIAL'}</span></td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════════════════
+function refreshReports() {
+  const totalRev = state.bills.reduce((s,b) => s + b.total, 0);
+  const avgBill = state.bills.length ? Math.round(totalRev / state.bills.length) : 0;
+
+  document.getElementById('rep-total-rev').textContent = '₹' + totalRev;
+  document.getElementById('rep-total-bills').textContent = state.bills.length;
+  document.getElementById('rep-total-cx').textContent = state.customers.length;
+  document.getElementById('rep-avg-bill').textContent = '₹' + avgBill;
+
+  document.getElementById('rep-bills-body').innerHTML = state.bills.slice(-20).reverse().map(b =>
+    `<tr><td>${b.invoiceNo}</td><td>${b.customerName}</td><td>₹${b.total}</td><td>${b.date}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="text-center" style="color:var(--text2);padding:20px">No bills yet</td></tr>';
+
+  document.getElementById('rep-tests-body').innerHTML = state.eyetests.slice(-20).reverse().map(t =>
+    `<tr><td>${t.testId}</td><td>${t.customerName}</td><td>${t.date}</td><td>${t.lensRec||'-'}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="text-center" style="color:var(--text2);padding:20px">No tests yet</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function saveSettings() {
+  state.settings = {
+    name:    document.getElementById('set-name').value,
+    address: document.getElementById('set-address').value,
+    phone:   document.getElementById('set-phone').value,
+    email:   document.getElementById('set-email').value,
+    gstin:   document.getElementById('set-gst').value,
+    prefix:  document.getElementById('set-prefix').value,
+    doctor:  document.getElementById('set-doctor').value,
+    dreg:    document.getElementById('set-dreg').value,
+    terms:   document.getElementById('set-terms').value,
+    footer:  document.getElementById('set-footer').value
+  };
+  saveState();
+  showToast('Settings saved!');
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORT CSV
+// ═══════════════════════════════════════════════════
+function exportCSV(type) {
+  let csv = '', rows = [], headers = [];
+  if (type === 'customers') {
+    headers = ['ID','Name','Phone','Age','Gender','Source','Registered','Total Spend','Points'];
+    rows = state.customers.map(c => [c.id,c.name,c.phone,c.age,c.gender,c.source,c.registeredDate,c.totalSpend,c.loyaltyPoints]);
+  } else if (type === 'bills') {
+    headers = ['Invoice','Date','Customer','Total','Paid','Balance','Payment'];
+    rows = state.bills.map(b => [b.invoiceNo,b.date,b.customerName,b.total,b.paid,b.balance,b.paymentMode]);
+  } else {
+    headers = ['TestID','Customer','Date','OD SPH','OS SPH','Doctor','Lens Rec'];
+    rows = state.eyetests.map(t => [t.testId,t.customerName,t.date,t.re_sph,t.le_sph,t.doctor,t.lensRec]);
+  }
+  csv = headers.join(',') + '\n' + rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `drishtii_${type}_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast(`${type} exported!`);
+}
+
+// ═══════════════════════════════════════════════════
+// AMOUNT IN WORDS
+// ═══════════════════════════════════════════════════
+function amountInWords(n) {
+  const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
+    'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  if (n === 0) return 'Zero Rupees Only';
+  function convert(num) {
+    if (num < 20) return ones[num];
+    if (num < 100) return tens[Math.floor(num/10)] + (num%10 ? ' '+ones[num%10] : '');
+    if (num < 1000) return ones[Math.floor(num/100)] + ' Hundred' + (num%100 ? ' '+convert(num%100) : '');
+    if (num < 100000) return convert(Math.floor(num/1000)) + ' Thousand' + (num%1000 ? ' '+convert(num%1000) : '');
+    if (num < 10000000) return convert(Math.floor(num/100000)) + ' Lakh' + (num%100000 ? ' '+convert(num%100000) : '');
+    return convert(Math.floor(num/10000000)) + ' Crore' + (num%10000000 ? ' '+convert(num%10000000) : '');
+  }
+  return convert(n) + ' Rupees Only';
+}
+
+// ═══════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey) {
+    if (e.key === 'n') { e.preventDefault(); showPage('register'); }
+    if (e.key === 'b') { e.preventDefault(); showPage('billing'); }
+    if (e.key === 'e') { e.preventDefault(); showPage('eyetest'); }
+    if (e.key === 'p') { e.preventDefault(); window.print(); }
+  }
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// Load settings into form
+function loadSettingsForm() {
+  const s = state.settings;
+  if (s.name)    document.getElementById('set-name').value    = s.name;
+  if (s.address) document.getElementById('set-address').value = s.address;
+  if (s.phone)   document.getElementById('set-phone').value   = s.phone;
+  if (s.email)   document.getElementById('set-email').value   = s.email;
+  if (s.gstin)   document.getElementById('set-gst').value     = s.gstin;
+  if (s.prefix)  document.getElementById('set-prefix').value  = s.prefix;
+  if (s.doctor)  document.getElementById('set-doctor').value  = s.doctor;
+  if (s.dreg)    document.getElementById('set-dreg').value    = s.dreg;
+  if (s.terms)   document.getElementById('set-terms').value   = s.terms;
+  if (s.footer)  document.getElementById('set-footer').value  = s.footer;
+}
+
+// INIT
+loadSettingsForm();
+refreshDashboard();
+</script>
+</body>
+</html>
